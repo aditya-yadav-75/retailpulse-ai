@@ -8,11 +8,16 @@ SQLite Auditability.
 
 from __future__ import annotations
 
+# ruff: noqa: E402
 import io
-import tempfile
+import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List
+
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 import openpyxl
 import pandas as pd
@@ -351,3 +356,27 @@ def run_all_validation_lab_tests() -> List[Dict[str, Any]]:
     add("TC28", "SQLite approval audit history", "Query report_approval_history for generated report", ">= 3 lifecycle audit rows", f"{len(appr_hist)} rows", len(appr_hist) >= 3, "Persists immutable state transition trail in SQLite.")
 
     return results
+
+
+def main() -> int:
+    """CLI entrypoint to run TC01–TC28 and exit 0 on 100% pass."""
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+
+    rows = run_all_validation_lab_tests()
+    passed = sum(1 for r in rows if r["Status"] == "PASS")
+    failed = len(rows) - passed
+    for r in rows:
+        print(f"[{r['Status']}] {r['Test ID']} — {r['Description']}: {r['Actual Result']}")
+    print(f"\nSUMMARY: {passed}/{len(rows)} PASSED, {failed} FAILED")
+    return 0 if failed == 0 else 1
+
+
+if __name__ == "__main__":
+    import sys
+
+    raise SystemExit(main())

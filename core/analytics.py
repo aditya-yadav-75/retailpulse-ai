@@ -10,13 +10,13 @@ and deterministic overall data quality scoring.
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
 
 from core.comparison import compare_periods
-from core.formatting import format_currency
 from core.models import (
     AnalyticsBundle,
     FeedbackKPIs,
@@ -43,13 +43,21 @@ THEME_KEYWORDS: Dict[str, List[str]] = {
 def _round2(val: Optional[float]) -> Optional[float]:
     if val is None or (isinstance(val, float) and np.isnan(val)):
         return None
-    return round(float(val), 2)
+    d = Decimal(str(val)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return float(d)
+
+
+def _dec_sum(series: pd.Series) -> float:
+    total = Decimal("0.00")
+    for val in series.dropna():
+        total += Decimal(str(val))
+    return float(total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 def _safe_div(num: float, den: float) -> Optional[float]:
     if den == 0 or np.isnan(den) or np.isnan(num):
         return None
-    return float(num) / float(den)
+    return float((Decimal(str(num)) / Decimal(str(den))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 def calculate_sales_kpis(
@@ -154,17 +162,17 @@ def calculate_sales_kpis(
     sales_only = day_df[~is_refund_mask]
     refund_only = day_df[is_refund_mask]
 
-    gross_rev = round(float((sales_only["quantity"] * sales_only["unit_price"]).sum()), 2)
-    total_disc = round(float(sales_only["discount"].sum()), 2)
+    gross_rev = _dec_sum(sales_only["quantity"].astype(float) * sales_only["unit_price"].astype(float))
+    total_disc = _dec_sum(sales_only["discount"])
     refund_cnt = int(refund_only["transaction_id"].nunique()) if not refund_only.empty else 0
-    refund_amt = round(float(refund_only["total_amount"].abs().sum()), 2) if not refund_only.empty else 0.0
-    net_rev = round(float(day_df["total_amount"].sum()), 2)
+    refund_amt = _dec_sum(refund_only["total_amount"].abs()) if not refund_only.empty else 0.0
+    net_rev = _dec_sum(day_df["total_amount"])
     zero_val_tx = int((day_df["total_amount"] == 0).sum())
 
     total_units = int(day_df["quantity"].sum())
     total_tx = int(day_df["transaction_id"].nunique())
-    atv = _round2(_safe_div(net_rev, total_tx))
-    asp = _round2(_safe_div(net_rev, total_units))
+    atv = _safe_div(net_rev, total_tx)
+    asp = _safe_div(net_rev, total_units)
 
     prev_date_str = (datetime.strptime(reporting_date, "%Y-%m-%d").date() - timedelta(days=1)).isoformat()
     all_daily = (
@@ -304,7 +312,13 @@ def calculate_inventory_kpis(
 
     total_skus = int(len(df))
     total_units = int(df["available_stock"].sum())
-    total_val = round(float((df["available_stock"] * df["unit_cost"]).sum()), 2)
+    total_val = _dec_sum(df["available_stock"].astype(float) * df["unit_cost"].astype(float))
+
+    # Compute inventory turnover when >= 3 days of sales history exist
+    inv_turnover: Optional[float] = None
+    if velocity_available and total_units > 0 and sales_df is not None and not sales_df.empty:
+        total_units_period = int(sales_df["quantity"].sum())
+        inv_turnover = round(float(total_units_period) / float(total_units), 2)
 
     oos_df = df[df["available_stock"] == 0]
     low_df = df[(df["available_stock"] > 0) & (df["available_stock"] <= df["reorder_level"])]
@@ -378,6 +392,7 @@ def calculate_inventory_kpis(
         out_of_stock_count=len(oos_list),
         stale_records_count=len(stale_list),
         stock_availability_pct=avail_pct,
+        inventory_turnover=inv_turnover,
         sales_velocity_available=velocity_available,
         sales_history_days=sales_days,
         low_stock_products=low_list,

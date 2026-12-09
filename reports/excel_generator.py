@@ -21,8 +21,35 @@ from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
+from core.formatting import get_currency_symbol
 from core.models import AnalyticsBundle, StructuredAIBrief
 from core.validator import ValidationResult
+
+
+def _autosize_worksheet(ws: Any, currency: str = "INR", currency_cols: Optional[set[str]] = None) -> None:
+    """Apply readable column widths and currency number formatting on openpyxl sheets."""
+    sym = get_currency_symbol(currency).strip()
+    num_fmt = f'"{sym}"#,##0.00'
+    header_map: Dict[int, str] = {}
+    for col_idx in range(1, ws.max_column + 1):
+        val = ws.cell(row=1, column=col_idx).value
+        header_map[col_idx] = str(val or "").strip().lower()
+
+    for col in ws.columns:
+        col_letter = col[0].column_letter
+        col_idx = col[0].column
+        hdr = header_map.get(col_idx, "")
+        max_len = 10
+        for row_i, cell in enumerate(col, start=1):
+            text = str(cell.value or "")
+            if text.startswith("="):
+                max_len = max(max_len, 14)
+            else:
+                max_len = max(max_len, min(len(text), 48))
+            if row_i > 1 and currency_cols and hdr in currency_cols:
+                if isinstance(cell.value, (int, float)) or (isinstance(cell.value, str) and cell.value.startswith("=")):
+                    cell.number_format = num_fmt
+        ws.column_dimensions[col_letter].width = max_len + 4
 
 
 def export_daily_brief_csv_bytes(bundle: AnalyticsBundle) -> bytes:
@@ -188,6 +215,16 @@ def export_daily_brief_excel_bytes(
         if not rej_all:
             rej_all = [{"source": "ALL", "status": "No rejected records in current snapshot."}]
         pd.DataFrame(rej_all).to_excel(writer, sheet_name="Validation_Details", index=False)
+
+        # Auto-size columns & apply currency formatting across all 8 worksheets
+        _autosize_worksheet(writer.sheets["Executive_Summary"], bundle.currency)
+        _autosize_worksheet(writer.sheets["Sales"], bundle.currency, {"revenue"})
+        _autosize_worksheet(writer.sheets["Inventory"], bundle.currency, {"unit_cost", "stock_value", "est_replenish_cost"})
+        _autosize_worksheet(writer.sheets["Workforce"], bundle.currency)
+        _autosize_worksheet(writer.sheets["Customer_Feedback"], bundle.currency)
+        _autosize_worksheet(writer.sheets["Operational_Priorities"], bundle.currency)
+        _autosize_worksheet(writer.sheets["Data_Quality"], bundle.currency)
+        _autosize_worksheet(writer.sheets["Validation_Details"], bundle.currency)
 
     return buf.getvalue()
 

@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, Optional
 
+from config.settings import DATABASE_PATH
 from core.database import insert_audit_event
 
 
@@ -24,8 +26,10 @@ def record_audit_event(
     message: str,
     status: str = "INFO",
     details: Optional[Dict[str, Any]] = None,
+    db_path: Path = DATABASE_PATH,
+    database_url: Optional[str] = None,
 ) -> None:
-    """Persist an immutable audit trail entry to SQLite."""
+    """Persist an immutable audit trail entry to the active database backend."""
     insert_audit_event(
         timestamp=local_now_iso(),
         event_type=event_type,
@@ -33,4 +37,6 @@ def record_audit_event(
         status=status,
         message=message,
         details=details or {},
+        db_path=db_path,
+        database_url=database_url,
     )

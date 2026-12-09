@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
 *service_account*.json
 *credentials*.json
 *.pem
@@ -26,6 +27,7 @@ reports/generated/
 *.log
 *.tmp
 tmp/
+test-report.xml
 
 # Browser Automation & OS / Editor Artifacts
 browser_evidence/

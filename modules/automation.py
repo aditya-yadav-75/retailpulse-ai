@@ -14,12 +14,21 @@ from core.database import (
 )
 from core.emailer import get_email_configuration_status, send_approved_report_email
 from core.scheduler import get_scheduler_manager
-from modules.state_helpers import run_full_workflow_in_session
+from modules.state_helpers import (
+    check_user_permission,
+    get_current_user,
+    run_full_workflow_in_session,
+)
 from modules.styles import render_masthead, render_section_header, render_table
 
 
 def render_automation() -> None:
+    if not check_user_permission("manage_automation"):
+        st.error("Access Denied: Admin role is required to manage automation schedules and triggers.")
+        return
+
     cfg = st.session_state["app_settings"]
+    user = get_current_user() or {"username": "admin", "role": "Admin"}
     sched_mgr = get_scheduler_manager()
     sched_status = sched_mgr.get_status()
     exec_logs = list_workflow_executions(limit=25)
@@ -51,20 +60,31 @@ def render_automation() -> None:
             run_full_workflow_in_session(trigger_type="manual")
         st.rerun()
 
-    s_c1, s_c2, s_c3, s_c4 = st.columns([1.0, 1.0, 1.6, 1.2], vertical_alignment="bottom")
+    s_c1, s_c2, s_c3, s_c4, s_c5 = st.columns([0.9, 0.9, 1.1, 1.3, 1.1], vertical_alignment="bottom")
     with s_c1:
-        new_hour = st.number_input("Schedule Hour (0–23)", min_value=0, max_value=23, value=int(cfg.scheduler_hour))
+        new_hour = st.number_input("Hour (0–23)", min_value=0, max_value=23, value=int(cfg.scheduler_hour))
     with s_c2:
-        new_min = st.number_input("Schedule Minute (0–59)", min_value=0, max_value=59, value=int(cfg.scheduler_minute))
+        new_min = st.number_input("Minute (0–59)", min_value=0, max_value=59, value=int(cfg.scheduler_minute))
     with s_c3:
-        enable_toggle = st.checkbox("Enable Daily Schedule (APScheduler)", value=bool(cfg.scheduler_enabled))
+        tz_opts = ["Asia/Kolkata", "UTC", "America/New_York", "Europe/London", "Asia/Singapore"]
+        if cfg.scheduler_timezone not in tz_opts:
+            tz_opts.append(cfg.scheduler_timezone)
+        new_tz = st.selectbox("Timezone", options=tz_opts, index=tz_opts.index(cfg.scheduler_timezone))
     with s_c4:
-        if st.button("SAVE & APPLY SCHEDULE", width="stretch", key="auto_save_sched"):
+        enable_toggle = st.checkbox("Enable Daily Schedule", value=bool(cfg.scheduler_enabled))
+    with s_c5:
+        if st.button("SAVE & APPLY", width="stretch", key="auto_save_sched"):
             cfg.scheduler_hour = int(new_hour)
             cfg.scheduler_minute = int(new_min)
+            cfg.scheduler_timezone = new_tz
             cfg.scheduler_enabled = bool(enable_toggle)
             save_settings(cfg)
-            sched_mgr.configure_schedule(cfg.scheduler_enabled, cfg.scheduler_hour, cfg.scheduler_minute)
+            sched_mgr.configure_schedule(
+                cfg.scheduler_enabled,
+                cfg.scheduler_hour,
+                cfg.scheduler_minute,
+                timezone_name=cfg.scheduler_timezone,
+            )
             st.success("Schedule configuration saved and applied.")
             st.rerun()
 
@@ -84,7 +104,7 @@ def render_automation() -> None:
     st.markdown(f"**SMTP STATUS:** `{smtp_state}` — {smtp_msg}")
 
     reports = list_daily_reports(limit=20)
-    approved_reports = [r for r in reports if r["approval_status"] in {"APPROVED", "DELIVERED"}]
+    approved_reports = [r for r in reports if r["approval_status"] == "APPROVED"]
     if not reports:
         st.info("No generated reports available yet. Run the workflow first.")
     elif not approved_reports:
@@ -108,7 +128,10 @@ def render_automation() -> None:
                 smtp_username=cfg.smtp_username,
                 smtp_password=smtp_pass,
                 use_tls=cfg.smtp_use_tls,
+                sender_email=cfg.smtp_sender_email,
                 attach_html=attach_html,
+                actor_username=user["username"],
+                actor_role=user["role"],
             )
             if ok:
                 st.success(msg)

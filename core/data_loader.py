@@ -19,6 +19,7 @@ import pandas as pd
 
 from config.settings import DEMO_DATA_DIR
 from core.models import SourceName
+from core.security import validate_upload_file
 
 CATEGORIES = [
     "Electronics",
@@ -79,8 +80,13 @@ EMPLOYEES = [
 def load_uploaded_dataframe(
     file_bytes: bytes,
     file_name: str,
+    max_mb: int = 25,
 ) -> Tuple[Optional[pd.DataFrame], bool, Optional[str]]:
-    """Safely read CSV, XLSX, or XLS bytes into a DataFrame."""
+    """Safely validate and read CSV, XLSX, or XLS bytes into a DataFrame."""
+    ok, val_err = validate_upload_file(file_bytes, file_name, max_mb=max_mb)
+    if not ok:
+        return None, False, val_err
+
     if not file_bytes or len(file_bytes.strip()) == 0:
         return None, True, None
 

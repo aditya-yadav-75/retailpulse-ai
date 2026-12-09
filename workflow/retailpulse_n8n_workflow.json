@@ -1,5 +1,5 @@
 {
-  "name": "RETAILPULSE AI — Daily Operational Brief Workflow (Case Study 175)",
+  "name": "RETAILPULSE AI — Operational Intelligence Daily Workflow (Case Study 175)",
   "nodes": [
     {
       "parameters": {
@@ -12,119 +12,177 @@
           ]
         }
       },
-      "id": "node-schedule-trigger",
+      "id": "rp-01-schedule",
       "name": "01. Schedule Trigger (21:00 Daily)",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [220, 300]
+      "position": [160, 320]
     },
     {
       "parameters": {
-        "documentId": {
-          "__rl": true,
-          "value": "={{$env.GSHEET_SALES_URL}}",
-          "mode": "url"
-        },
-        "sheetName": "sales"
+        "documentId": { "__rl": true, "value": "={{$env.GSHEET_SALES_URL}}", "mode": "url" },
+        "sheetName": "={{$env.GSHEET_SALES_WORKSHEET || 'sales'}}"
       },
-      "id": "node-fetch-sales",
-      "name": "02a. Retrieve Sales Feed",
+      "id": "rp-02-sales",
+      "name": "02. Retrieve Sales Feed",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.4,
-      "position": [460, 140]
+      "continueOnFail": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "position": [420, 80]
     },
     {
       "parameters": {
-        "documentId": {
-          "__rl": true,
-          "value": "={{$env.GSHEET_INVENTORY_URL}}",
-          "mode": "url"
-        },
-        "sheetName": "inventory"
+        "documentId": { "__rl": true, "value": "={{$env.GSHEET_INVENTORY_URL}}", "mode": "url" },
+        "sheetName": "={{$env.GSHEET_INVENTORY_WORKSHEET || 'inventory'}}"
       },
-      "id": "node-fetch-inventory",
-      "name": "02b. Retrieve Inventory Feed",
+      "id": "rp-03-inventory",
+      "name": "03. Retrieve Inventory Feed",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.4,
-      "position": [460, 260]
+      "continueOnFail": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "position": [420, 240]
     },
     {
       "parameters": {
-        "documentId": {
-          "__rl": true,
-          "value": "={{$env.GSHEET_STAFFING_URL}}",
-          "mode": "url"
-        },
-        "sheetName": "staffing"
+        "documentId": { "__rl": true, "value": "={{$env.GSHEET_STAFFING_URL}}", "mode": "url" },
+        "sheetName": "={{$env.GSHEET_STAFFING_WORKSHEET || 'staffing'}}"
       },
-      "id": "node-fetch-staffing",
-      "name": "02c. Retrieve Staffing Feed",
+      "id": "rp-04-staffing",
+      "name": "04. Retrieve Staffing Feed",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.4,
-      "position": [460, 380]
+      "continueOnFail": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "position": [420, 400]
     },
     {
       "parameters": {
-        "documentId": {
-          "__rl": true,
-          "value": "={{$env.GSHEET_FEEDBACK_URL}}",
-          "mode": "url"
-        },
-        "sheetName": "feedback"
+        "documentId": { "__rl": true, "value": "={{$env.GSHEET_FEEDBACK_URL}}", "mode": "url" },
+        "sheetName": "={{$env.GSHEET_FEEDBACK_WORKSHEET || 'feedback'}}"
       },
-      "id": "node-fetch-feedback",
-      "name": "02d. Retrieve Feedback Feed",
+      "id": "rp-05-feedback",
+      "name": "05. Retrieve Feedback Feed",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.4,
-      "position": [460, 500]
+      "continueOnFail": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "position": [420, 560]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll"
+      },
+      "id": "rp-06-merge",
+      "name": "06. Aggregate 4 Feeds",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [680, 320]
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "// Placeholder representing RETAILPULSE Python validator (core/validator.py)\n// Verifies required columns, timestamps, duplicates, negative quantities/prices, and flags missing feeds.\nreturn [{ json: { status: 'VALIDATED', note: 'Execute python core/validator.py for full schema enforcement' } }];"
+        "jsCode": "const reportingDate = new Date().toISOString().slice(0, 10);\nconst allItems = $input.all().map(i => i.json);\nconst salesRaw = allItems.filter(r => r.transaction_id !== undefined);\nconst invRaw = allItems.filter(r => r.available_stock !== undefined);\nconst staffRaw = allItems.filter(r => r.employee_id !== undefined);\nconst fbRaw = allItems.filter(r => r.feedback_id !== undefined);\n\nfunction dedupeAndValidate(rows, idKey, validatorFn) {\n  const seen = new Set();\n  const accepted = [];\n  const rejected = [];\n  let duplicates = 0;\n  for (const r of rows) {\n    const id = String(r[idKey] || '').trim();\n    if (!id) { rejected.push({ ...r, reason: `Missing ${idKey}` }); continue; }\n    if (seen.has(id)) { duplicates++; rejected.push({ ...r, reason: `Duplicate ${idKey}` }); continue; }\n    seen.add(id);\n    const err = validatorFn(r);\n    if (err) { rejected.push({ ...r, reason: err }); continue; }\n    accepted.push(r);\n  }\n  const completeness = rows.length ? Number(((accepted.length / rows.length) * 100).toFixed(2)) : 0;\n  return { total: rows.length, accepted, rejected, duplicates, completeness, status: rows.length === 0 ? 'MISSING' : (accepted.length === 0 ? 'INVALID' : (rejected.length ? 'PARTIAL' : 'COMPLETE')) };\n}\n\nconst salesVal = dedupeAndValidate(salesRaw, 'transaction_id', r => (Number(r.quantity) <= 0 || Number(r.unit_price) < 0 || !r.transaction_date) ? 'Invalid sales numeric/date field' : null);\nconst invVal = dedupeAndValidate(invRaw, 'product_id', r => (r.available_stock === null || r.available_stock === '' || Number(r.available_stock) < 0) ? 'Missing or negative stock' : null);\nconst staffVal = dedupeAndValidate(staffRaw, 'employee_id', r => (!r.scheduled_date || !r.department) ? 'Missing date or department' : null);\nconst fbVal = dedupeAndValidate(fbRaw, 'feedback_id', r => (Number(r.customer_rating) < 1 || Number(r.customer_rating) > 5 || !r.feedback_text) ? 'Invalid rating/text' : null);\n\nconst dqScore = Number(((salesVal.completeness + invVal.completeness + staffVal.completeness + fbVal.completeness) / 4).toFixed(2));\nconst missingFeeds = [];\nif (salesVal.status === 'MISSING') missingFeeds.push('sales');\nif (invVal.status === 'MISSING') missingFeeds.push('inventory');\nif (staffVal.status === 'MISSING') missingFeeds.push('staffing');\nif (fbVal.status === 'MISSING') missingFeeds.push('feedback');\n\nreturn [{ json: { reportingDate, dqScore, missingFeeds, salesVal, invVal, staffVal, fbVal } }];"
       },
-      "id": "node-validation",
-      "name": "03. Validation & Missing Feed Check",
+      "id": "rp-07-validate",
+      "name": "07-09. Schema Validation, Dedupe & Quality Score",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [740, 300]
+      "position": [940, 320]
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "// Placeholder representing RETAILPULSE Python KPI calculator (core/analytics.py & core/comparison.py)\n// Code calculates all numerical totals, growth %, attendance %, and exception counts.\nreturn items;"
+        "jsCode": "const d = $input.first().json;\nconst today = d.reportingDate;\nconst salesToday = d.salesVal.accepted.filter(r => String(r.transaction_date).startsWith(today));\nconst netRevenue = Number(salesToday.reduce((acc, r) => acc + Number(r.total_amount || 0), 0).toFixed(2));\nconst unitsSold = salesToday.reduce((acc, r) => acc + Number(r.quantity || 0), 0);\nconst txCount = salesToday.length;\nconst atv = txCount > 0 ? Number((netRevenue / txCount).toFixed(2)) : null;\n\nconst oos = d.invVal.accepted.filter(r => Number(r.available_stock) === 0);\nconst low = d.invVal.accepted.filter(r => Number(r.available_stock) > 0 && Number(r.available_stock) <= Number(r.reorder_level));\n\nconst staffToday = d.staffVal.accepted.filter(r => String(r.scheduled_date).startsWith(today));\nconst present = staffToday.filter(r => ['present', 'late'].includes(String(r.attendance_status || '').toLowerCase())).length;\nconst attendancePct = staffToday.length > 0 ? Number(((present / staffToday.length) * 100).toFixed(2)) : null;\n\nconst fbToday = d.fbVal.accepted.filter(r => String(r.feedback_date).startsWith(today));\nconst avgRating = fbToday.length > 0 ? Number((fbToday.reduce((a, r) => a + Number(r.customer_rating), 0) / fbToday.length).toFixed(2)) : null;\n\nreturn [{ json: {\n  reporting_date: today,\n  currency: $env.REPORTING_CURRENCY || 'INR',\n  data_quality_score: d.dqScore,\n  missing_feeds: d.missingFeeds,\n  kpis: { net_revenue: netRevenue, units_sold: unitsSold, transactions: txCount, atv, out_of_stock: oos.length, low_stock: low.length, attendance_pct: attendancePct, average_rating: avgRating },\n  approval_status: 'PENDING_APPROVAL'\n} }];"
       },
-      "id": "node-analytics",
-      "name": "04. Programmatic Python KPI Analytics",
+      "id": "rp-10-kpis",
+      "name": "10. Calculate Python-Parity KPIs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [980, 300]
+      "position": [1200, 320]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-        "authentication": "genericCredentialType",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-goog-api-key", "value": "={{$env.GEMINI_API_KEY}}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: JSON.stringify($json) }] }] }) }}"
+        "jsonBody": "={{ JSON.stringify({ systemInstruction: { parts: [{ text: 'Interpret only supplied validated metrics. Never invent numbers or conceal missing feeds.' }] }, contents: [{ parts: [{ text: JSON.stringify($json) }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.15 } }) }}"
       },
-      "id": "node-gemini",
-      "name": "05. Gemini AI Interpretation (Structured JSON)",
+      "id": "rp-11-gemini",
+      "name": "11. Gemini AI Narrative",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1220, 300]
+      "retryOnFail": true,
+      "maxTries": 2,
+      "continueOnFail": true,
+      "position": [1460, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{Boolean($json.candidates && $json.candidates[0] && $json.candidates[0].content)}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "rp-11b-ai-check",
+      "name": "11b. Verify AI Response Branch",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1700, 320]
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "// Generates 4-page ReportLab PDF and editorial HTML brief (reports/pdf_generator.py)\nreturn items;"
+        "jsCode": "const kpiPayload = $('10. Calculate Python-Parity KPIs').first().json;\nconst aiRaw = $input.first().json;\nlet narrative = {};\ntry {\n  narrative = JSON.parse(aiRaw.candidates[0].content.parts[0].text);\n} catch (e) {\n  narrative = { executive_summary: 'AI response parse fallback; verify KPIs directly.' };\n}\nreturn [{ json: { ...kpiPayload, report_id: `RPT-${kpiPayload.reporting_date.replaceAll('-', '')}`, ai_mode: 'gemini_live', narrative, approval_status: 'PENDING_APPROVAL' } }];"
       },
-      "id": "node-report-gen",
-      "name": "06. Generate PDF & HTML Brief",
+      "id": "rp-12-report",
+      "name": "12. Build Daily Report Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1460, 300]
+      "position": [1960, 220]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const kpiPayload = $('10. Calculate Python-Parity KPIs').first().json;\nreturn [{ json: { ...kpiPayload, report_id: `RPT-${kpiPayload.reporting_date.replaceAll('-', '')}`, ai_mode: 'offline_fallback', narrative: { executive_summary: `Fallback deterministic brief for ${kpiPayload.reporting_date}: Net revenue ${kpiPayload.currency} ${kpiPayload.kpis.net_revenue}.` }, approval_status: 'PENDING_APPROVAL' } }];"
+      },
+      "id": "rp-12b-fallback",
+      "name": "12b. Deterministic Fallback Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1960, 440]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$env.SMTP_USERNAME}}",
+        "toEmail": "={{$env.DEFAULT_RECIPIENT_EMAIL}}",
+        "subject": "=RETAILPULSE Approval Required — {{$json.report_id}}",
+        "text": "=Report {{$json.report_id}} is staged as PENDING_APPROVAL. Approve in RETAILPULSE AI before final distribution."
+      },
+      "id": "rp-13-notify",
+      "name": "13. Approval Notification",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "continueOnFail": true,
+      "position": [2220, 320]
     },
     {
       "parameters": {
@@ -137,67 +195,73 @@
           ]
         }
       },
-      "id": "node-approval-gate",
-      "name": "07. Manager Approval Gate",
+      "id": "rp-14-gate",
+      "name": "14. Approval Verification Gate",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [1700, 300]
+      "position": [2460, 320]
     },
     {
       "parameters": {
         "fromEmail": "={{$env.SMTP_USERNAME}}",
         "toEmail": "={{$env.DEFAULT_RECIPIENT_EMAIL}}",
-        "subject": "RETAILPULSE Daily Intelligence Brief",
-        "text": "={{$json.executive_summary}}"
+        "subject": "=RETAILPULSE Approved Daily Brief — {{$json.reporting_date}}",
+        "text": "={{JSON.stringify($json.narrative, null, 2)}}"
       },
-      "id": "node-email-delivery",
-      "name": "08. Email Delivery (SMTP)",
+      "id": "rp-15-deliver",
+      "name": "15. Approved Email Delivery",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
-      "position": [1960, 240]
+      "position": [2720, 220]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const item = $input.first().json;\nreturn [{ json: { logged_at: new Date().toISOString(), report_id: item.report_id, status: item.approval_status === 'APPROVED' ? 'DELIVERED' : 'AWAITING_APPROVAL' } }];"
+      },
+      "id": "rp-16-log",
+      "name": "16. Execution Audit Log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2720, 440]
     }
   ],
   "connections": {
     "01. Schedule Trigger (21:00 Daily)": {
       "main": [
         [
-          { "node": "02a. Retrieve Sales Feed", "type": "main", "index": 0 },
-          { "node": "02b. Retrieve Inventory Feed", "type": "main", "index": 0 },
-          { "node": "02c. Retrieve Staffing Feed", "type": "main", "index": 0 },
-          { "node": "02d. Retrieve Feedback Feed", "type": "main", "index": 0 }
+          { "node": "02. Retrieve Sales Feed", "type": "main", "index": 0 },
+          { "node": "03. Retrieve Inventory Feed", "type": "main", "index": 0 },
+          { "node": "04. Retrieve Staffing Feed", "type": "main", "index": 0 },
+          { "node": "05. Retrieve Feedback Feed", "type": "main", "index": 0 }
         ]
       ]
     },
-    "02a. Retrieve Sales Feed": {
-      "main": [[{ "node": "03. Validation & Missing Feed Check", "type": "main", "index": 0 }]]
+    "02. Retrieve Sales Feed": { "main": [[{ "node": "06. Aggregate 4 Feeds", "type": "main", "index": 0 }]] },
+    "03. Retrieve Inventory Feed": { "main": [[{ "node": "06. Aggregate 4 Feeds", "type": "main", "index": 0 }]] },
+    "04. Retrieve Staffing Feed": { "main": [[{ "node": "06. Aggregate 4 Feeds", "type": "main", "index": 0 }]] },
+    "05. Retrieve Feedback Feed": { "main": [[{ "node": "06. Aggregate 4 Feeds", "type": "main", "index": 0 }]] },
+    "06. Aggregate 4 Feeds": { "main": [[{ "node": "07-09. Schema Validation, Dedupe & Quality Score", "type": "main", "index": 0 }]] },
+    "07-09. Schema Validation, Dedupe & Quality Score": { "main": [[{ "node": "10. Calculate Python-Parity KPIs", "type": "main", "index": 0 }]] },
+    "10. Calculate Python-Parity KPIs": { "main": [[{ "node": "11. Gemini AI Narrative", "type": "main", "index": 0 }]] },
+    "11. Gemini AI Narrative": { "main": [[{ "node": "11b. Verify AI Response Branch", "type": "main", "index": 0 }]] },
+    "11b. Verify AI Response Branch": {
+      "main": [
+        [{ "node": "12. Build Daily Report Payload", "type": "main", "index": 0 }],
+        [{ "node": "12b. Deterministic Fallback Brief", "type": "main", "index": 0 }]
+      ]
     },
-    "02b. Retrieve Inventory Feed": {
-      "main": [[{ "node": "03. Validation & Missing Feed Check", "type": "main", "index": 0 }]]
+    "12. Build Daily Report Payload": { "main": [[{ "node": "13. Approval Notification", "type": "main", "index": 0 }]] },
+    "12b. Deterministic Fallback Brief": { "main": [[{ "node": "13. Approval Notification", "type": "main", "index": 0 }]] },
+    "13. Approval Notification": { "main": [[{ "node": "14. Approval Verification Gate", "type": "main", "index": 0 }]] },
+    "14. Approval Verification Gate": {
+      "main": [
+        [{ "node": "15. Approved Email Delivery", "type": "main", "index": 0 }],
+        [{ "node": "16. Execution Audit Log", "type": "main", "index": 0 }]
+      ]
     },
-    "02c. Retrieve Staffing Feed": {
-      "main": [[{ "node": "03. Validation & Missing Feed Check", "type": "main", "index": 0 }]]
-    },
-    "02d. Retrieve Feedback Feed": {
-      "main": [[{ "node": "03. Validation & Missing Feed Check", "type": "main", "index": 0 }]]
-    },
-    "03. Validation & Missing Feed Check": {
-      "main": [[{ "node": "04. Programmatic Python KPI Analytics", "type": "main", "index": 0 }]]
-    },
-    "04. Programmatic Python KPI Analytics": {
-      "main": [[{ "node": "05. Gemini AI Interpretation (Structured JSON)", "type": "main", "index": 0 }]]
-    },
-    "05. Gemini AI Interpretation (Structured JSON)": {
-      "main": [[{ "node": "06. Generate PDF & HTML Brief", "type": "main", "index": 0 }]]
-    },
-    "06. Generate PDF & HTML Brief": {
-      "main": [[{ "node": "07. Manager Approval Gate", "type": "main", "index": 0 }]]
-    },
-    "07. Manager Approval Gate": {
-      "main": [[{ "node": "08. Email Delivery (SMTP)", "type": "main", "index": 0 }], []]
-    }
+    "15. Approved Email Delivery": { "main": [[{ "node": "16. Execution Audit Log", "type": "main", "index": 0 }]] }
   },
   "active": false,
-  "settings": {
-    "executionOrder": "v1"
-  }
+  "settings": { "executionOrder": "v1" }
 }

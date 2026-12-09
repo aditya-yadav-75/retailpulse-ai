@@ -1,8 +1,7 @@
-"""Configuration management for RETAILPULSE AI.
+"""Centralized configuration and secrets management for RETAILPULSE AI.
 
-Loads defaults from environment variables / `.env` and persists runtime user
-preferences in `config/runtime_settings.json` without hardcoding or persisting
-secrets.
+Supports local `.env` files, environment variables, and Streamlit Cloud
+`st.secrets` without ever writing secrets to SQLite, logs, or runtime JSON.
 """
 
 from __future__ import annotations
@@ -10,7 +9,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from typing import Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
@@ -26,15 +25,58 @@ PROMPT_PATH = BASE_DIR / "prompts" / "retail_analyst_system_prompt.txt"
 RUNTIME_SETTINGS_PATH = BASE_DIR / "config" / "runtime_settings.json"
 N8N_WORKFLOW_PATH = BASE_DIR / "workflow" / "retailpulse_n8n_workflow.json"
 
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.1.0"
 
 load_dotenv(BASE_DIR / ".env")
+
+
+def get_config_value(key: str, default: str = "") -> str:
+    """Resolve configuration value from environment first, then Streamlit secrets."""
+    env_val = os.getenv(key)
+    if env_val is not None and str(env_val).strip() != "":
+        return str(env_val).strip()
+    try:
+        import streamlit as st
+
+        if key in st.secrets:
+            sec_val = st.secrets[key]
+            if sec_val is not None and str(sec_val).strip() != "":
+                return str(sec_val).strip()
+    except Exception:
+        pass
+    return default
+
+
+def get_google_service_account_dict() -> Optional[Dict[str, Any]]:
+    """Resolve Google service account credentials from env JSON string or st.secrets."""
+    json_str = get_config_value("GOOGLE_SERVICE_ACCOUNT_JSON_CONTENT", "")
+    if json_str:
+        try:
+            parsed = json.loads(json_str)
+            if isinstance(parsed, dict):
+                return parsed
+        except json.JSONDecodeError:
+            return None
+
+    try:
+        import streamlit as st
+
+        if "gcp_service_account" in st.secrets:
+            sec_obj = dict(st.secrets["gcp_service_account"])
+            if sec_obj:
+                return sec_obj
+    except Exception:
+        pass
+    return None
 
 
 class AppSettings(BaseModel):
     """Typed non-secret runtime settings for RETAILPULSE AI."""
 
     app_version: str = Field(default=APP_VERSION)
+    app_env: str = Field(default="local")  # local | production
+    auth_required: bool = Field(default=True)
+    session_ttl_minutes: int = Field(default=480, ge=5, le=10080)
     currency: str = Field(default="INR")
     gemini_model: str = Field(default="gemini-2.5-flash")
     gemini_timeout_seconds: int = Field(default=30, ge=5, le=180)
@@ -42,18 +84,21 @@ class AppSettings(BaseModel):
     theme: str = Field(default="light")
     stale_threshold_hours: int = Field(default=36, ge=1, le=720)
     strict_total_validation: bool = Field(default=True)
+    max_upload_mb: int = Field(default=25, ge=1, le=200)
     scheduler_enabled: bool = Field(default=False)
     scheduler_hour: int = Field(default=21, ge=0, le=23)
     scheduler_minute: int = Field(default=0, ge=0, le=59)
+    scheduler_timezone: str = Field(default="Asia/Kolkata")
 
-    # Email settings (no hardcoded personal addresses or passwords)
+    # Non-secret email settings
     smtp_host: str = Field(default="smtp.gmail.com")
     smtp_port: int = Field(default=587, ge=1, le=65535)
     smtp_username: str = Field(default="")
+    smtp_sender_email: str = Field(default="")
     smtp_use_tls: bool = Field(default=True)
     default_recipient_email: str = Field(default="")
 
-    # Google Sheets settings
+    # Non-secret Google Sheets settings
     google_service_account_json: str = Field(default="")
     gsheet_sales_url: str = Field(default="")
     gsheet_sales_worksheet: str = Field(default="sales")
@@ -64,17 +109,21 @@ class AppSettings(BaseModel):
     gsheet_feedback_url: str = Field(default="")
     gsheet_feedback_worksheet: str = Field(default="feedback")
 
+    @property
+    def is_production(self) -> bool:
+        return self.app_env.strip().lower() == "production"
 
-def _env_bool(key: str, default: bool) -> bool:
-    val = os.getenv(key)
-    if val is None:
+
+def _cfg_bool(key: str, default: bool) -> bool:
+    val = get_config_value(key, "")
+    if not val:
         return default
     return val.strip().lower() in {"1", "true", "yes", "on"}
 
 
-def _env_int(key: str, default: int) -> int:
-    val = os.getenv(key)
-    if val is None or not val.strip():
+def _cfg_int(key: str, default: int) -> int:
+    val = get_config_value(key, "")
+    if not val:
         return default
     try:
         return int(val.strip())
@@ -83,38 +132,52 @@ def _env_int(key: str, default: int) -> int:
 
 
 def load_settings() -> AppSettings:
-    """Load settings from environment variables, overlaid with runtime JSON."""
+    """Load settings from env / Streamlit secrets, overlaid with non-secret runtime JSON."""
+    app_env = get_config_value("APP_ENV", "local").lower()
+    if app_env not in {"local", "production"}:
+        app_env = "local"
+
     base = AppSettings(
-        currency=os.getenv("REPORTING_CURRENCY", "INR").strip().upper(),
-        gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
-        gemini_timeout_seconds=_env_int("GEMINI_TIMEOUT_SECONDS", 30),
-        offline_demo_mode=_env_bool("OFFLINE_DEMO_MODE", True),
-        theme=os.getenv("DEFAULT_THEME", "light"),
-        stale_threshold_hours=_env_int("STALE_THRESHOLD_HOURS", 36),
-        strict_total_validation=_env_bool("STRICT_TOTAL_VALIDATION", True),
-        scheduler_enabled=_env_bool("SCHEDULER_ENABLED", False),
-        scheduler_hour=_env_int("SCHEDULER_HOUR", 21),
-        scheduler_minute=_env_int("SCHEDULER_MINUTE", 0),
-        smtp_host=os.getenv("SMTP_HOST", "smtp.gmail.com"),
-        smtp_port=_env_int("SMTP_PORT", 587),
-        smtp_username=os.getenv("SMTP_USERNAME", ""),
-        smtp_use_tls=_env_bool("SMTP_USE_TLS", True),
-        default_recipient_email=os.getenv("DEFAULT_RECIPIENT_EMAIL", ""),
-        google_service_account_json=os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON", ""),
-        gsheet_sales_url=os.getenv("GSHEET_SALES_URL", ""),
-        gsheet_sales_worksheet=os.getenv("GSHEET_SALES_WORKSHEET", "sales"),
-        gsheet_inventory_url=os.getenv("GSHEET_INVENTORY_URL", ""),
-        gsheet_inventory_worksheet=os.getenv("GSHEET_INVENTORY_WORKSHEET", "inventory"),
-        gsheet_staffing_url=os.getenv("GSHEET_STAFFING_URL", ""),
-        gsheet_staffing_worksheet=os.getenv("GSHEET_STAFFING_WORKSHEET", "staffing"),
-        gsheet_feedback_url=os.getenv("GSHEET_FEEDBACK_URL", ""),
-        gsheet_feedback_worksheet=os.getenv("GSHEET_FEEDBACK_WORKSHEET", "feedback"),
+        app_env=app_env,
+        auth_required=True if app_env == "production" else _cfg_bool("AUTH_REQUIRED", True),
+        session_ttl_minutes=_cfg_int("SESSION_TTL_MINUTES", 480),
+        currency=get_config_value("REPORTING_CURRENCY", "INR").upper(),
+        gemini_model=get_config_value("GEMINI_MODEL", "gemini-2.5-flash"),
+        gemini_timeout_seconds=_cfg_int("GEMINI_TIMEOUT_SECONDS", 30),
+        offline_demo_mode=_cfg_bool("OFFLINE_DEMO_MODE", app_env != "production"),
+        theme=get_config_value("DEFAULT_THEME", "light"),
+        stale_threshold_hours=_cfg_int("STALE_THRESHOLD_HOURS", 36),
+        strict_total_validation=_cfg_bool("STRICT_TOTAL_VALIDATION", True),
+        max_upload_mb=_cfg_int("MAX_UPLOAD_MB", 25),
+        scheduler_enabled=_cfg_bool("SCHEDULER_ENABLED", False),
+        scheduler_hour=_cfg_int("SCHEDULER_HOUR", 21),
+        scheduler_minute=_cfg_int("SCHEDULER_MINUTE", 0),
+        scheduler_timezone=get_config_value("SCHEDULER_TIMEZONE", "Asia/Kolkata"),
+        smtp_host=get_config_value("SMTP_HOST", "smtp.gmail.com"),
+        smtp_port=_cfg_int("SMTP_PORT", 587),
+        smtp_username=get_config_value("SMTP_USERNAME", ""),
+        smtp_sender_email=get_config_value("SMTP_SENDER_EMAIL", ""),
+        smtp_use_tls=_cfg_bool("SMTP_USE_TLS", True),
+        default_recipient_email=get_config_value("DEFAULT_RECIPIENT_EMAIL", ""),
+        google_service_account_json=get_config_value("GOOGLE_SERVICE_ACCOUNT_JSON", ""),
+        gsheet_sales_url=get_config_value("GSHEET_SALES_URL", ""),
+        gsheet_sales_worksheet=get_config_value("GSHEET_SALES_WORKSHEET", "sales"),
+        gsheet_inventory_url=get_config_value("GSHEET_INVENTORY_URL", ""),
+        gsheet_inventory_worksheet=get_config_value("GSHEET_INVENTORY_WORKSHEET", "inventory"),
+        gsheet_staffing_url=get_config_value("GSHEET_STAFFING_URL", ""),
+        gsheet_staffing_worksheet=get_config_value("GSHEET_STAFFING_WORKSHEET", "staffing"),
+        gsheet_feedback_url=get_config_value("GSHEET_FEEDBACK_URL", ""),
+        gsheet_feedback_worksheet=get_config_value("GSHEET_FEEDBACK_WORKSHEET", "feedback"),
     )
     if RUNTIME_SETTINGS_PATH.exists():
         try:
             raw = json.loads(RUNTIME_SETTINGS_PATH.read_text(encoding="utf-8"))
             merged = base.model_dump()
-            merged.update({k: v for k, v in raw.items() if k in merged and v is not None})
+            # Never allow runtime JSON to override production security flags
+            protected = {"app_env", "auth_required", "app_version"} if app_env == "production" else {"app_version"}
+            merged.update(
+                {k: v for k, v in raw.items() if k in merged and k not in protected and v is not None}
+            )
             return AppSettings(**merged)
         except (OSError, json.JSONDecodeError, ValueError):
             return base
@@ -122,26 +185,58 @@ def load_settings() -> AppSettings:
 
 
 def save_settings(settings: AppSettings) -> None:
-    """Persist non-secret runtime settings to disk."""
-    RUNTIME_SETTINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    RUNTIME_SETTINGS_PATH.write_text(
-        json.dumps(settings.model_dump(), indent=2),
-        encoding="utf-8",
-    )
+    """Persist non-secret runtime settings to disk (local dev convenience)."""
+    try:
+        RUNTIME_SETTINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
+        RUNTIME_SETTINGS_PATH.write_text(
+            json.dumps(settings.model_dump(), indent=2),
+            encoding="utf-8",
+        )
+    except OSError:
+        # Ephemeral/read-only cloud filesystems should not crash settings updates
+        pass
+
+
+def get_database_url() -> str:
+    """Return configured PostgreSQL DATABASE_URL or empty string for local SQLite."""
+    return get_config_value("DATABASE_URL", "")
 
 
 def get_gemini_api_key(override_key: Optional[str] = None) -> str:
-    """Resolve Gemini API key from explicit runtime override or environment."""
+    """Resolve Gemini API key from session override, env, or Streamlit secrets."""
     if override_key and override_key.strip():
         return override_key.strip()
-    return os.getenv("GEMINI_API_KEY", "").strip()
+    return get_config_value("GEMINI_API_KEY", "")
 
 
 def get_smtp_password(override_password: Optional[str] = None) -> str:
-    """Resolve SMTP password from explicit runtime override or environment."""
+    """Resolve SMTP password from session override, env, or Streamlit secrets."""
     if override_password and override_password.strip():
         return override_password.strip()
-    return os.getenv("SMTP_PASSWORD", "").strip()
+    return get_config_value("SMTP_PASSWORD", "")
+
+
+def get_admin_bootstrap_config() -> Tuple[str, str]:
+    """Return (admin_username, admin_initial_password) from env/secrets (never hardcoded)."""
+    username = get_config_value("ADMIN_USERNAME", "admin")
+    password = get_config_value("ADMIN_INITIAL_PASSWORD", "")
+    return username, password
+
+
+def validate_production_startup(settings: AppSettings) -> Tuple[bool, List[str]]:
+    """Validate required production configuration without falling back insecurely."""
+    if not settings.is_production:
+        return True, []
+    issues: List[str] = []
+    db_url = get_database_url()
+    if not db_url or not db_url.startswith(("postgres://", "postgresql://")):
+        issues.append(
+            "Production mode (`APP_ENV=production`) requires a PostgreSQL `DATABASE_URL` "
+            "(ephemeral SQLite is not permitted for production persistence)."
+        )
+    if not settings.auth_required:
+        issues.append("Production mode requires `AUTH_REQUIRED=true`.")
+    return len(issues) == 0, issues
 
 
 def load_system_prompt() -> str:

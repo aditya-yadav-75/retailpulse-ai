@@ -10,7 +10,9 @@ import streamlit as st
 
 from core.formatting import format_currency
 from core.models import AnalyticsBundle
+from core.security import escape_html
 from modules.state_helpers import (
+    check_user_permission,
     get_active_theme,
     load_demo_into_session,
     recompute_analytics_only,
@@ -54,7 +56,7 @@ def render_overview() -> None:
 
     if bundle.is_synthetic_demo:
         st.markdown(
-            f'<div class="rp-notice"><strong>SYNTHETIC DEMONSTRATION DATA ({cur})</strong> — '
+            f'<div class="rp-notice"><strong>SYNTHETIC DEMONSTRATION DATA ({escape_html(cur)})</strong> — '
             'Figures are generated for Case Study 175 evaluation and are never presented as production store records.</div>',
             unsafe_allow_html=True,
         )
@@ -77,18 +79,20 @@ def render_overview() -> None:
         else:
             st.warning("Trend start date must be on or before reporting date.")
 
+    can_gen = check_user_permission("generate_reports")
+    can_sources = check_user_permission("manage_data_sources")
     c_run, c_reload, c_sim = st.columns(3, vertical_alignment="bottom")
     with c_run:
-        if st.button("EXECUTE DAILY WORKFLOW", type="primary", width="stretch", key="ov_exec_wf"):
+        if st.button("EXECUTE DAILY WORKFLOW", type="primary", width="stretch", key="ov_exec_wf", disabled=not can_gen):
             with st.spinner("Executing 15-step validation, analytics & AI workflow..."):
                 run_full_workflow_in_session(trigger_type="manual")
             st.rerun()
     with c_reload:
-        if st.button("RELOAD DEMO DATA", width="stretch", key="ov_reload_demo"):
+        if st.button("RELOAD DEMO DATA", width="stretch", key="ov_reload_demo", disabled=not can_sources):
             load_demo_into_session(run_workflow=False)
             st.rerun()
     with c_sim:
-        if st.button("SIMULATE MISSING FEED", width="stretch", key="ov_sim_missing"):
+        if st.button("SIMULATE MISSING FEED", width="stretch", key="ov_sim_missing", disabled=not can_sources):
             load_demo_into_session(missing_source="inventory", run_workflow=False)
             st.rerun()
 

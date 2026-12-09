@@ -33,16 +33,16 @@ RETAILPULSE AI enforces the architectural separation: **Code Calculates. AI Inte
 - **Testing**: Pytest + live executable Validation Lab (`TC01–TC28`)
 
 ## 7. System Architecture & 8. Data Flow Diagram
-See [architecture.md](file:///Users/adityayadav/Downloads/retailpulse-ai/docs/architecture.md).
+See [architecture.md](architecture.md).
 
 ## 9. Workflow Diagram
-See [workflow.md](file:///Users/adityayadav/Downloads/retailpulse-ai/docs/workflow.md).
+See [workflow.md](workflow.md).
 
 ## 10. Dataset Descriptions, 11. Validation Methodology & 12. KPI Formulas
-See [data_dictionary.md](file:///Users/adityayadav/Downloads/retailpulse-ai/docs/data_dictionary.md).
+See [data_dictionary.md](data_dictionary.md).
 
 ## 13. Prompt Engineering & 14. AI Integration Methodology
-See [prompt_documentation.md](file:///Users/adityayadav/Downloads/retailpulse-ai/docs/prompt_documentation.md) and `prompts/retail_analyst_system_prompt.txt`.
+See [prompt_documentation.md](prompt_documentation.md) and `../prompts/retail_analyst_system_prompt.txt`.
 
 ## 15. Sample Daily Report (Deliverable 3)
 Generated from the 7-day INR-denominated synthetic demonstration dataset (`is_synthetic_demo=True`, currency `INR`, reporting date `2026-12-09`, Report ID `RPT-20261209-B58FE6`):
@@ -51,7 +51,7 @@ Generated from the 7-day INR-denominated synthetic demonstration dataset (`is_sy
 - Sample artifacts saved in `reports/samples/`: `sample_daily_brief.pdf`, `sample_daily_brief.html`, `sample_daily_brief.xlsx` (8 worksheets with Excel formulas), `sample_daily_brief_kpis.csv`.
 
 ## 16. Numerical Accuracy & 17. Missing-Data Testing
-See [test_documentation.md](file:///Users/adityayadav/Downloads/retailpulse-ai/docs/test_documentation.md) and `reports/samples/retailpulse_validation_test_sheet.xlsx`. All 28 Validation Lab cases (`TC01–TC28`) and all 19 Pytest tests passed.
+See [test_documentation.md](test_documentation.md) and `reports/samples/retailpulse_validation_test_sheet.xlsx`. All 28 Validation Lab cases (`TC01–TC28`) and all test suites pass.
 
 ## 18. Limitations
 - Local APScheduler requires either the Streamlit service or `run_scheduler.py` running on the host machine.

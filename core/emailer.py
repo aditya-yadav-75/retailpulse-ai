@@ -1,8 +1,8 @@
 """Configurable SMTP / Gmail delivery module for RETAILPULSE AI.
 
-Enforces manager approval, explicit recipient validation, duplicate delivery
-prevention, connection testing, and explicit status states:
-NOT_CONFIGURED | CONFIGURATION_INVALID | READY_TO_SEND | SENDING | DELIVERED | FAILED
+Enforces RBAC (Admin/Manager only), manager approval, atomic delivery lock
+(APPROVED -> SENDING -> DELIVERED with automatic rollback to APPROVED on SMTP
+failure), explicit recipient validation, and secret redaction.
 """
 
 from __future__ import annotations
@@ -10,15 +10,18 @@ from __future__ import annotations
 import re
 import smtplib
 from email.message import EmailMessage
-from pathlib import Path
-from typing import Optional, Tuple
+from typing import Tuple
 
 from core.audit import record_audit_event
 from core.database import (
+    acquire_report_delivery_lock,
     get_daily_report,
     log_email_delivery_attempt,
     mark_report_emailed,
+    release_report_delivery_lock_on_failure,
 )
+from core.security import redact_secrets
+from core.storage import load_report_artifact
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -63,7 +66,7 @@ def test_smtp_connection(
             server.login(smtp_username.strip(), smtp_password)
         return True, f"SMTP authenticated cleanly against {smtp_host}:{smtp_port}."
     except Exception as exc:
-        return False, f"SMTP connection test failed: {type(exc).__name__}: {exc}"
+        return False, redact_secrets(f"SMTP connection test failed: {type(exc).__name__}: {exc}")
 
 
 def send_approved_report_email(
@@ -74,10 +77,12 @@ def send_approved_report_email(
     smtp_username: str,
     smtp_password: str,
     use_tls: bool = True,
+    sender_email: str = "",
     attach_html: bool = True,
-    allow_duplicate_resend: bool = False,
+    actor_username: str = "Manager",
+    actor_role: str = "Manager",
 ) -> Tuple[bool, str]:
-    """Send an approved daily brief via SMTP. Returns (success, status_message)."""
+    """Send an approved daily brief via SMTP with atomic concurrency & rollback."""
     recip = (recipient_email or "").strip()
     if not recip or not EMAIL_RE.match(recip):
         return False, "A valid recipient email address must be explicitly configured before sending."
@@ -88,30 +93,22 @@ def send_approved_report_email(
     if cfg_status != "READY_TO_SEND":
         return False, cfg_msg
 
+    # Enforce RBAC and atomic APPROVED -> SENDING lock at database layer
+    try:
+        acquire_report_delivery_lock(report_id, actor_username=actor_username, actor_role=actor_role)
+    except (PermissionError, ValueError) as exc:
+        log_email_delivery_attempt(report_id, recip, "BLOCKED", str(exc))
+        return False, str(exc)
+
     report = get_daily_report(report_id)
     if not report:
-        return False, f"Report '{report_id}' was not found in SQLite history."
-
-    approval_status = report.get("approval_status")
-    if approval_status not in {"APPROVED", "DELIVERED"}:
-        detail = (
-            f"Report '{report_id}' has status '{approval_status}'. "
-            "Manager approval is strictly required before email delivery."
-        )
-        log_email_delivery_attempt(report_id, recip, "BLOCKED", detail)
-        return False, detail
-
-    if report.get("email_sent_at") and not allow_duplicate_resend:
-        detail = (
-            f"Duplicate delivery prevented: Report '{report_id}' was already delivered to "
-            f"{report.get('recipient_email')} at {report.get('email_sent_at')}."
-        )
-        log_email_delivery_attempt(report_id, recip, "BLOCKED", detail)
-        return False, detail
+        release_report_delivery_lock_on_failure(report_id, "Report disappeared after lock.")
+        return False, f"Report '{report_id}' was not found."
 
     msg = EmailMessage()
+    from_addr = (sender_email or "").strip() or smtp_username.strip()
     msg["Subject"] = f"RETAILPULSE Daily Intelligence Brief — {report['reporting_date']} ({report.get('currency', 'INR')})"
-    msg["From"] = smtp_username.strip()
+    msg["From"] = from_addr
     msg["To"] = recip
 
     ai_brief = report.get("ai_brief", {})
@@ -127,25 +124,24 @@ def send_approved_report_email(
     )
     msg.set_content(body_text)
 
-    html_path = report.get("html_path")
-    if html_path and Path(html_path).exists():
-        html_bytes = Path(html_path).read_bytes()
+    html_bytes = load_report_artifact(report_id, "html", local_path_hint=report.get("html_path"))
+    if html_bytes:
         msg.add_alternative(html_bytes.decode("utf-8"), subtype="html")
         if attach_html:
             msg.add_attachment(
                 html_bytes,
                 maintype="text",
                 subtype="html",
-                filename=Path(html_path).name,
+                filename=f"retailpulse_brief_{report['reporting_date']}.html",
             )
 
-    pdf_path = report.get("pdf_path")
-    if pdf_path and Path(pdf_path).exists():
+    pdf_bytes = load_report_artifact(report_id, "pdf", local_path_hint=report.get("pdf_path"))
+    if pdf_bytes:
         msg.add_attachment(
-            Path(pdf_path).read_bytes(),
+            pdf_bytes,
             maintype="application",
             subtype="pdf",
-            filename=Path(pdf_path).name,
+            filename=f"retailpulse_brief_{report['reporting_date']}.pdf",
         )
 
     try:
@@ -164,11 +160,12 @@ def send_approved_report_email(
             component="emailer",
             status="SUCCESS",
             message=f"Sent approved report {report_id} to {recip}.",
-            details={"report_id": report_id, "recipient": recip},
+            details={"report_id": report_id, "recipient": recip, "actor": actor_username},
         )
         return True, f"DELIVERED: Report {report_id} successfully sent to {recip}."
     except Exception as exc:
-        err = f"FAILED: SMTP delivery failed ({type(exc).__name__}: {exc})"
+        err = redact_secrets(f"FAILED: SMTP delivery failed ({type(exc).__name__}: {exc})")
+        release_report_delivery_lock_on_failure(report_id, err)
         log_email_delivery_attempt(report_id, recip, "FAILED", err)
         record_audit_event(
             event_type="REPORT_EMAIL_FAILED",

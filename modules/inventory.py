@@ -45,8 +45,8 @@ def render_inventory() -> None:
     render_kpi_strip([
         ("VALIDATED SKUs", str(inv.total_skus), f"Healthy: {inv.healthy_stock_count} | Avail: {inv.stock_availability_pct}%"),
         ("STOCK VALUATION", format_currency(inv.total_stock_valuation, cur), f"Units on hand: {inv.total_units_on_hand:,}"),
-        ("OUT OF STOCK", str(inv.out_of_stock_count), "Critical zero-stock SKUs"),
-        ("LOW STOCK / EXCESS", f"{inv.low_stock_count} / {len(inv.excess_inventory_products)}", f"Sales velocity days: {inv.sales_history_days}"),
+        ("OUT OF STOCK", str(inv.out_of_stock_count), f"Low stock: {inv.low_stock_count} | Excess: {len(inv.excess_inventory_products)}"),
+        ("TURNOVER / VELOCITY", f"{inv.inventory_turnover}x" if inv.inventory_turnover is not None else "N/A", f"Sales history days: {inv.sales_history_days}"),
     ])
 
     if not inv.sales_velocity_available:

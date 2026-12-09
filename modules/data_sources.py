@@ -12,6 +12,7 @@ from core.models import AnalyticsBundle
 from core.scheduler import SourceInput
 from core.sheets_connector import load_from_google_sheet
 from modules.state_helpers import (
+    check_user_permission,
     load_demo_into_session,
     recompute_analytics_only,
     reset_demo_session,
@@ -47,6 +48,7 @@ def render_data_sources() -> None:
         ],
     )
 
+    can_manage = check_user_permission("manage_data_sources")
     c_date, c_load, c_miss, c_reset = st.columns([1.2, 1.1, 1.3, 1.1], vertical_alignment="bottom")
     with c_date:
         cur_dt = date.fromisoformat(st.session_state["reporting_date"])
@@ -56,15 +58,15 @@ def render_data_sources() -> None:
             recompute_analytics_only()
             st.rerun()
     with c_load:
-        if st.button("LOAD DEMO DATA", type="primary", width="stretch", key="ds_load_demo"):
+        if st.button("LOAD DEMO DATA", type="primary", width="stretch", key="ds_load_demo", disabled=not can_manage):
             load_demo_into_session(run_workflow=False)
             st.rerun()
     with c_miss:
-        if st.button("DEMO: MISSING STAFFING", width="stretch", key="ds_miss_staff"):
+        if st.button("DEMO: MISSING STAFFING", width="stretch", key="ds_miss_staff", disabled=not can_manage):
             load_demo_into_session(missing_source="staffing", run_workflow=False)
             st.rerun()
     with c_reset:
-        if st.button("RESET DEMO DATA", width="stretch", key="ds_reset_demo"):
+        if st.button("RESET DEMO DATA", width="stretch", key="ds_reset_demo", disabled=not can_manage):
             reset_demo_session()
             st.rerun()
 
@@ -110,47 +112,53 @@ def render_data_sources() -> None:
         render_table(pd.DataFrame(rows))
 
     render_section_header("INDEPENDENT SOURCE UPLOADERS (CSV / XLSX / XLS)")
-    cols = st.columns(2)
-    for idx, (sname, heading, cols_spec) in enumerate(SOURCES_META):
-        with cols[idx % 2]:
-            st.markdown(f"**{heading}**")
-            st.caption(f"Required columns: {cols_spec}")
-            uploaded = st.file_uploader(
-                f"Upload {sname} report",
-                type=["csv", "xlsx", "xls"],
-                key=f"uploader_{sname}",
-            )
-            if uploaded is not None:
-                raw_bytes = uploaded.getvalue()
-                df, is_empty, err = load_uploaded_dataframe(raw_bytes, uploaded.name)
-                now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                st.session_state["raw_sources"][sname] = SourceInput(
-                    df=df,
-                    file_name=uploaded.name,
-                    source_timestamp=now_str,
-                    upload_date=now_str,
-                    is_empty_file=is_empty,
-                    processing_error=err,
+    if not can_manage:
+        st.info("Read-only view: Admin role is required to upload or modify data sources.")
+    else:
+        cols = st.columns(2)
+        for idx, (sname, heading, cols_spec) in enumerate(SOURCES_META):
+            with cols[idx % 2]:
+                st.markdown(f"**{heading}**")
+                st.caption(f"Required columns: {cols_spec}")
+                uploaded = st.file_uploader(
+                    f"Upload {sname} report",
+                    type=["csv", "xlsx", "xls"],
+                    key=f"uploader_{sname}",
                 )
-                recompute_analytics_only()
-                st.success(f"Loaded '{uploaded.name}' into {sname} slot.")
-                st.rerun()
-
-            gs_url = getattr(cfg, f"gsheet_{sname}_url", "")
-            gs_ws = getattr(cfg, f"gsheet_{sname}_worksheet", sname)
-            if gs_url and cfg.google_service_account_json:
-                if st.button(f"PULL {sname.upper()} FROM GOOGLE SHEETS", key=f"gs_btn_{sname}", width="stretch"):
-                    df, err = load_from_google_sheet(gs_url, cfg.google_service_account_json, gs_ws)
+                if uploaded is not None:
+                    raw_bytes = uploaded.getvalue()
+                    df, is_empty, err = load_uploaded_dataframe(raw_bytes, uploaded.name, max_mb=cfg.max_upload_mb)
                     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                     st.session_state["raw_sources"][sname] = SourceInput(
                         df=df,
-                        file_name=f"gsheet:{sname}/{gs_ws}",
+                        file_name=uploaded.name,
                         source_timestamp=now_str,
                         upload_date=now_str,
+                        is_empty_file=is_empty,
                         processing_error=err,
                     )
                     recompute_analytics_only()
-                    st.rerun()
+                    if err:
+                        st.error(err)
+                    else:
+                        st.success(f"Loaded '{uploaded.name}' into {sname} slot.")
+                        st.rerun()
+
+                gs_url = getattr(cfg, f"gsheet_{sname}_url", "")
+                gs_ws = getattr(cfg, f"gsheet_{sname}_worksheet", sname)
+                if gs_url:
+                    if st.button(f"PULL {sname.upper()} FROM GOOGLE SHEETS", key=f"gs_btn_{sname}", width="stretch"):
+                        df, err = load_from_google_sheet(gs_url, cfg.google_service_account_json, gs_ws)
+                        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                        st.session_state["raw_sources"][sname] = SourceInput(
+                            df=df,
+                            file_name=f"gsheet:{sname}/{gs_ws}",
+                            source_timestamp=now_str,
+                            upload_date=now_str,
+                            processing_error=err,
+                        )
+                        recompute_analytics_only()
+                        st.rerun()
 
     render_section_header("VALIDATION WARNINGS & QUARANTINED RECORDS INSPECTOR")
     if vals:

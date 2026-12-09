@@ -14,6 +14,8 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel
 
+from core.security import redact_secrets
+
 
 class GeminiClientError(Exception):
     """Raised when a Gemini API request fails after retries."""
@@ -71,7 +73,7 @@ class GeminiClient:
             elapsed_ms = int((time.monotonic() - start) * 1000)
             if self._is_rate_limit_error(exc):
                 return False, elapsed_ms, f"Rate limit or quota reached for {self.model_name}."
-            return False, elapsed_ms, f"Connectivity check failed: {type(exc).__name__}: {exc}"
+            return False, elapsed_ms, redact_secrets(f"Connectivity check failed: {type(exc).__name__}: {exc}")
 
     def generate_structured_json(
         self,
@@ -109,8 +111,12 @@ class GeminiClient:
                 break
         if last_error and self._is_rate_limit_error(last_error):
             raise GeminiClientError(
-                f"Gemini rate limit/quota exceeded after {self.max_retries + 1} attempt(s): {last_error}"
+                redact_secrets(
+                    f"Gemini rate limit/quota exceeded after {self.max_retries + 1} attempt(s): {last_error}"
+                )
             )
         raise GeminiClientError(
-            f"Gemini request failed after {self.max_retries + 1} attempt(s): {last_error}"
+            redact_secrets(
+                f"Gemini request failed after {self.max_retries + 1} attempt(s): {last_error}"
+            )
         )

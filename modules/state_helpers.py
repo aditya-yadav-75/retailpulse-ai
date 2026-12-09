@@ -9,6 +9,12 @@ import streamlit as st
 
 from config.settings import AppSettings, load_settings, save_settings
 from core.analytics import build_analytics_bundle
+from core.auth import (
+    bootstrap_initial_admin,
+    has_permission,
+    is_session_expired,
+    require_permission,
+)
 from core.data_loader import generate_demo_datasets, load_csv_from_path
 from core.database import get_latest_valid_kpi_before, init_db
 from core.scheduler import SourceInput, execute_daily_workflow
@@ -24,11 +30,20 @@ from core.validator import (
 def init_session_state() -> None:
     """Initialize required session keys on first page load."""
     init_db()
+    bootstrap_initial_admin()
     if "app_settings" not in st.session_state:
         st.session_state["app_settings"] = load_settings()
     if "theme" not in st.session_state:
         cfg: AppSettings = st.session_state["app_settings"]
         st.session_state["theme"] = "dark" if str(cfg.theme).lower() == "dark" else "light"
+    if "auth_user" not in st.session_state:
+        st.session_state["auth_user"] = None
+    else:
+        cfg_cur: AppSettings = st.session_state["app_settings"]
+        if st.session_state["auth_user"] is not None and is_session_expired(
+            st.session_state["auth_user"], ttl_minutes=cfg_cur.session_ttl_minutes
+        ):
+            st.session_state["auth_user"] = None
     if "api_key_override" not in st.session_state:
         st.session_state["api_key_override"] = ""
     if "smtp_password_override" not in st.session_state:
@@ -57,7 +72,35 @@ def init_session_state() -> None:
     if "expected_shift_minimums" not in st.session_state:
         st.session_state["expected_shift_minimums"] = {}
     if "demo_loaded" not in st.session_state:
-        load_demo_into_session(run_workflow=False)
+        cfg_init: AppSettings = st.session_state["app_settings"]
+        if not cfg_init.is_production and cfg_init.offline_demo_mode:
+            load_demo_into_session(run_workflow=False)
+        else:
+            st.session_state["demo_loaded"] = False
+            recompute_analytics_only()
+
+
+def get_current_user() -> Optional[dict]:
+    """Return active authenticated user session or local non-auth fallback if disabled."""
+    cfg: AppSettings = st.session_state["app_settings"]
+    user = st.session_state.get("auth_user")
+    if user is not None:
+        return user
+    if not cfg.auth_required and not cfg.is_production:
+        return {
+            "id": 0,
+            "username": "local_operator",
+            "full_name": "Local Operator",
+            "role": "Admin",
+            "is_active": True,
+            "is_demo_session": True,
+        }
+    return None
+
+
+def check_user_permission(permission: str) -> bool:
+    """Return True if current user session holds `permission`."""
+    return has_permission(get_current_user(), permission)
 
 
 def set_active_theme(new_theme: str) -> None:
@@ -182,7 +225,8 @@ def run_full_workflow_in_session(
     trigger_type: str = "manual",
     enable_ai_feedback: bool = False,
 ) -> None:
-    """Execute the 15-step workflow against current session sources."""
+    """Execute the 15-step workflow against current session sources (RBAC guarded)."""
+    require_permission(get_current_user(), "generate_reports")
     cfg: AppSettings = st.session_state["app_settings"]
     rep_date: str = st.session_state["reporting_date"]
     period_start: Optional[str] = st.session_state.get("period_start_date")

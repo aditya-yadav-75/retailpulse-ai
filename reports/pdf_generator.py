@@ -32,6 +32,7 @@ from reportlab.platypus import (
 from config.settings import REPORTS_GENERATED_DIR
 from core.formatting import format_currency
 from core.models import AnalyticsBundle, StructuredAIBrief
+from core.security import escape_xml_for_pdf
 
 INK = colors.HexColor("#111111")
 MUTED = colors.HexColor("#686868")
@@ -246,18 +247,19 @@ def generate_daily_brief_pdf(
     story.append(Spacer(1, 4 * mm))
 
     story.append(Paragraph("A. EXECUTIVE SUMMARY", st["tag"]))
-    story.append(Paragraph(brief.executive_summary, st["lead"]))
+    story.append(Paragraph(escape_xml_for_pdf(brief.executive_summary), st["lead"]))
     story.append(Spacer(1, 3 * mm))
 
     story.append(Paragraph("CRITICAL EXCEPTIONS & OPERATIONAL RISKS", st["tag"]))
     if bundle.exceptions:
         exc_rows = [["SEVERITY", "DOMAIN", "EXCEPTION", "DETAIL"]]
         for exc in bundle.exceptions:
+            detail_clean = exc.detail.replace("₹", "INR " if not has_rupee else "₹")
             exc_rows.append([
-                exc.severity,
-                exc.domain,
-                Paragraph(exc.title, st["small"]),
-                Paragraph(_fmt_pdf_curr(None, cur, has_rupee) and exc.detail.replace("₹", "INR " if not has_rupee else "₹"), st["small"]),
+                escape_xml_for_pdf(exc.severity),
+                escape_xml_for_pdf(exc.domain),
+                Paragraph(escape_xml_for_pdf(exc.title), st["small"]),
+                Paragraph(escape_xml_for_pdf(detail_clean), st["small"]),
             ])
         story.append(_styled_table(exc_rows, mono_bold, sans, [22 * mm, 28 * mm, 44 * mm, usable_w - 94 * mm]))
     else:
@@ -267,7 +269,7 @@ def generate_daily_brief_pdf(
 
     # ---------------- PAGE 2 ----------------
     story.append(Paragraph("B. SALES PERFORMANCE & REVENUE TRENDS", st["tag"]))
-    story.append(Paragraph(brief.sales_performance.replace("₹", "INR " if not has_rupee else "₹"), st["body"]))
+    story.append(Paragraph(escape_xml_for_pdf(brief.sales_performance.replace("₹", "INR " if not has_rupee else "₹")), st["body"]))
     story.append(Spacer(1, 3 * mm))
 
     if bundle.sales.daily_revenue_trend:
@@ -279,9 +281,9 @@ def generate_daily_brief_pdf(
         prod_rows = [["SKU", "PRODUCT", "CATEGORY", "UNITS", "REVENUE"]]
         for p in bundle.sales.best_selling_products[:5]:
             prod_rows.append([
-                p["product_id"],
-                Paragraph(p["product_name"], st["small"]),
-                p["category"],
+                escape_xml_for_pdf(p["product_id"]),
+                Paragraph(escape_xml_for_pdf(p["product_name"]), st["small"]),
+                escape_xml_for_pdf(p["category"]),
                 str(p["units"]),
                 _fmt_pdf_curr(p["revenue"], cur, has_rupee),
             ])
@@ -289,19 +291,19 @@ def generate_daily_brief_pdf(
         story.append(Spacer(1, 4 * mm))
 
     story.append(Paragraph("C. INVENTORY INTELLIGENCE & REPLENISHMENT", st["tag"]))
-    story.append(Paragraph(brief.inventory_alerts.replace("₹", "INR " if not has_rupee else "₹"), st["body"]))
+    story.append(Paragraph(escape_xml_for_pdf(brief.inventory_alerts.replace("₹", "INR " if not has_rupee else "₹")), st["body"]))
     story.append(Spacer(1, 3 * mm))
     if bundle.inventory.replenishment_requirements:
         inv_rows = [["SKU", "PRODUCT", "STOCK", "REORDER", "DAYS LEFT", "URGENCY"]]
         for p in bundle.inventory.replenishment_requirements[:10]:
             days_txt = str(p["days_remaining"]) if p.get("days_remaining") is not None else "N/A"
             inv_rows.append([
-                p["product_id"],
-                Paragraph(p["product_name"], st["small"]),
+                escape_xml_for_pdf(p["product_id"]),
+                Paragraph(escape_xml_for_pdf(p["product_name"]), st["small"]),
                 str(p["available_stock"]),
                 str(p["reorder_level"]),
                 days_txt,
-                p.get("urgency", "LOW"),
+                escape_xml_for_pdf(p.get("urgency", "LOW")),
             ])
         story.append(_styled_table(inv_rows, mono_bold, sans, [22 * mm, 64 * mm, 18 * mm, 20 * mm, 20 * mm, usable_w - 144 * mm]))
 
@@ -309,13 +311,13 @@ def generate_daily_brief_pdf(
 
     # ---------------- PAGE 3 ----------------
     story.append(Paragraph("D. WORKFORCE PERFORMANCE", st["tag"]))
-    story.append(Paragraph(brief.workforce_overview, st["body"]))
+    story.append(Paragraph(escape_xml_for_pdf(brief.workforce_overview), st["body"]))
     story.append(Spacer(1, 3 * mm))
     if bundle.workforce.attendance_by_shift:
         wf_rows = [["SHIFT", "SCHEDULED", "PRESENT", "ABSENT", "UNKNOWN", "ATTENDANCE"]]
         for s in bundle.workforce.attendance_by_shift:
             wf_rows.append([
-                s["shift"],
+                escape_xml_for_pdf(s["shift"]),
                 str(s["scheduled"]),
                 str(s["present"]),
                 str(s["absent"]),
@@ -326,13 +328,13 @@ def generate_daily_brief_pdf(
         story.append(Spacer(1, 4 * mm))
 
     story.append(Paragraph("E. CUSTOMER EXPERIENCE & SENTIMENT", st["tag"]))
-    story.append(Paragraph(f"Method: {bundle.feedback.sentiment_method}", st["meta"]))
-    story.append(Paragraph(brief.customer_feedback, st["body"]))
+    story.append(Paragraph(f"Method: {escape_xml_for_pdf(bundle.feedback.sentiment_method)}", st["meta"]))
+    story.append(Paragraph(escape_xml_for_pdf(brief.customer_feedback), st["body"]))
     story.append(Spacer(1, 3 * mm))
     if bundle.feedback.common_complaint_themes:
         fb_rows = [["COMPLAINT THEME", "COUNT", "TRACEABLE FEEDBACK IDS"]]
         for t in bundle.feedback.common_complaint_themes:
-            fb_rows.append([t["theme"], str(t["count"]), Paragraph(", ".join(t["feedback_ids"]), st["small"])])
+            fb_rows.append([escape_xml_for_pdf(t["theme"]), str(t["count"]), Paragraph(escape_xml_for_pdf(", ".join(t["feedback_ids"])), st["small"])])
         story.append(_styled_table(fb_rows, mono_bold, sans, [45 * mm, 20 * mm, usable_w - 65 * mm]))
         story.append(Spacer(1, 4 * mm))
 
@@ -342,9 +344,9 @@ def generate_daily_brief_pdf(
         for a in brief.priority_actions:
             act_rows.append([
                 str(a.priority),
-                a.domain,
-                Paragraph(a.action, st["small"]),
-                Paragraph(f"Evidence: {a.evidence}<br/>Limitation: {a.limitation}", st["small"]),
+                escape_xml_for_pdf(a.domain),
+                Paragraph(escape_xml_for_pdf(a.action), st["small"]),
+                Paragraph(f"Evidence: {escape_xml_for_pdf(a.evidence)}<br/>Limitation: {escape_xml_for_pdf(a.limitation)}", st["small"]),
             ])
         story.append(_styled_table(act_rows, mono_bold, sans, [10 * mm, 28 * mm, 62 * mm, usable_w - 100 * mm]))
 
@@ -352,7 +354,7 @@ def generate_daily_brief_pdf(
 
     # ---------------- PAGE 4 ----------------
     story.append(Paragraph("H. DATA RELIABILITY STATEMENT & TIMESTAMPS", st["tag"]))
-    story.append(Paragraph((brief.data_reliability_statement or brief.data_quality).replace("₹", "INR " if not has_rupee else "₹"), st["body"]))
+    story.append(Paragraph(escape_xml_for_pdf((brief.data_reliability_statement or brief.data_quality).replace("₹", "INR " if not has_rupee else "₹")), st["body"]))
     story.append(Spacer(1, 4 * mm))
 
     dq_rows = [["FEED", "CLASSIFICATION", "COMPLETENESS", "SCORE", "ACCEPTED/TOTAL", "SOURCE TIMESTAMP"]]
@@ -363,7 +365,7 @@ def generate_daily_brief_pdf(
             f"{meta.completeness_pct}%",
             f"{meta.data_quality_score}",
             f"{meta.accepted_count}/{meta.record_count}",
-            meta.source_timestamp or "N/A",
+            escape_xml_for_pdf(meta.source_timestamp or "N/A"),
         ])
     story.append(_styled_table(dq_rows, mono_bold, sans, [20 * mm, 30 * mm, 24 * mm, 16 * mm, 26 * mm, usable_w - 116 * mm]))
     story.append(Spacer(1, 4 * mm))
@@ -371,21 +373,21 @@ def generate_daily_brief_pdf(
     story.append(Paragraph("DEGRADATION REASONS & CORRECTIVE ACTIONS", st["tag"]))
     if bundle.degradation_reasons:
         for reason in bundle.degradation_reasons:
-            story.append(Paragraph(f"- {reason}", st["body"]))
+            story.append(Paragraph(f"- {escape_xml_for_pdf(reason)}", st["body"]))
     else:
         story.append(Paragraph("All four operational feeds are COMPLETE with 100% data quality.", st["body"]))
     story.append(Spacer(1, 3 * mm))
 
     if bundle.recommended_corrective_actions:
         for act in bundle.recommended_corrective_actions:
-            story.append(Paragraph(f"Action: {act}", st["small"]))
+            story.append(Paragraph(f"Action: {escape_xml_for_pdf(act)}", st["small"]))
 
     story.append(Spacer(1, 4 * mm))
     story.append(Paragraph("KEY OBSERVATIONS & LIMITATIONS", st["tag"]))
     for obs in brief.key_changes:
-        story.append(Paragraph(f"- {obs.replace('₹', 'INR ' if not has_rupee else '₹')}", st["body"]))
+        story.append(Paragraph(f"- {escape_xml_for_pdf(obs.replace('₹', 'INR ' if not has_rupee else '₹'))}", st["body"]))
     story.append(Spacer(1, 3 * mm))
-    story.append(Paragraph(brief.interpretations_vs_facts_note, st["meta"]))
+    story.append(Paragraph(escape_xml_for_pdf(brief.interpretations_vs_facts_note), st["meta"]))
 
     doc.build(
         story,

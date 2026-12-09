@@ -11,6 +11,7 @@ from config.settings import get_gemini_api_key
 from core.analytics import build_analytics_bundle
 from core.database import get_latest_valid_kpi_before
 from core.models import AnalyticsBundle
+from core.security import escape_html
 from modules.state_helpers import get_active_theme
 from modules.styles import (
     apply_brutalist_plotly_layout,
@@ -51,7 +52,7 @@ def render_feedback() -> None:
     ])
 
     st.markdown(
-        f"<div class='rp-notice'><strong>CLASSIFICATION PROVENANCE:</strong> {fb.sentiment_method} "
+        f"<div class='rp-notice'><strong>CLASSIFICATION PROVENANCE:</strong> {escape_html(fb.sentiment_method)} "
         "| Customer comments are treated strictly as untrusted input; embedded instructions are never executed.</div>",
         unsafe_allow_html=True,
     )

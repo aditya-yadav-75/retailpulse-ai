@@ -125,6 +125,7 @@ class InventoryKPIs(BaseModel):
     out_of_stock_count: Optional[int] = None
     stale_records_count: Optional[int] = None
     stock_availability_pct: Optional[float] = None
+    inventory_turnover: Optional[float] = None
     sales_velocity_available: bool = False
     sales_history_days: int = 0
     low_stock_products: List[Dict[str, Any]] = Field(default_factory=list)

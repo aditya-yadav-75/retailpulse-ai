@@ -20,14 +20,14 @@ import streamlit as st
 THEMES: Dict[str, Dict[str, str]] = {
     "light": {
         "bg": "#F3F1EB",
-        "surface": "#E9E7DF",
+        "surface": "#EAE8E0",
         "surface_alt": "#DFDDD4",
         "text": "#111111",
         "muted": "#707070",
-        "border": "#222222",
+        "border": "#292929",
         "rule_light": "#C8C4BA",
         "accent": "#B5121B",
-        "input_bg": "#E9E7DF",
+        "input_bg": "#EAE8E0",
         "table_bg": "#F3F1EB",
         "btn_primary_bg": "#111111",
         "btn_primary_fg": "#F3F1EB",
@@ -38,13 +38,13 @@ THEMES: Dict[str, Dict[str, str]] = {
     "dark": {
         "bg": "#101010",
         "surface": "#181818",
-        "surface_alt": "#202020",
+        "surface_alt": "#222222",
         "text": "#F3F1EB",
         "muted": "#A5A5A5",
-        "border": "#454545",
-        "rule_light": "#2D2D2D",
+        "border": "#444444",
+        "rule_light": "#2E2E2E",
         "accent": "#D52A35",
-        "input_bg": "#202020",
+        "input_bg": "#222222",
         "table_bg": "#181818",
         "btn_primary_bg": "#D52A35",
         "btn_primary_fg": "#F3F1EB",
@@ -100,14 +100,26 @@ def _css_layout_and_sidebar() -> str:
         border-bottom: 1px solid var(--rp-rule-light) !important;
     }
     [data-testid="stHeader"] button,
+    [data-testid="stHeader"] [data-testid="stIconMaterial"],
     [data-testid="stToolbar"] button,
-    [data-testid="stToolbar"] svg {
+    [data-testid="stToolbar"] svg,
+    [data-testid="collapsedControl"] button,
+    [data-testid="collapsedControl"] span,
+    [data-testid="collapsedControl"] svg,
+    [data-testid="stExpandSidebarButton"],
+    [data-testid="stExpandSidebarButton"] button,
+    [data-testid="stExpandSidebarButton"] span,
+    [data-testid="stExpandSidebarButton"] svg,
+    [data-testid="stSidebarCollapseButton"] button,
+    [data-testid="stSidebarCollapseButton"] span,
+    [data-testid="stSidebarCollapseButton"] svg {
         color: var(--rp-text) !important;
         fill: var(--rp-text) !important;
+        stroke: var(--rp-text) !important;
     }
 
     [data-testid="stMainBlockContainer"] {
-        padding-top: 1.5rem !important;
+        padding-top: 3.4rem !important;
         padding-bottom: 2.5rem !important;
     }
 
@@ -337,12 +349,16 @@ def _css_buttons() -> str:
     }
     [data-testid="stBaseButton-secondary"] p,
     [data-testid="stBaseButton-secondary"] span,
+    [data-testid="stBaseButton-secondaryFormSubmit"] p,
+    [data-testid="stBaseButton-secondaryFormSubmit"] span,
+    [data-testid="stBaseButton-secondaryFormSubmit"] div,
     .stDownloadButton > button p,
     .stDownloadButton > button span {
         color: var(--rp-text) !important;
         margin: 0 !important;
     }
     [data-testid="stBaseButton-secondary"]:hover,
+    [data-testid="stBaseButton-secondaryFormSubmit"]:hover,
     .stDownloadButton > button:hover {
         border-color: var(--rp-accent) !important;
         background-color: var(--rp-surface-alt) !important;
@@ -350,6 +366,8 @@ def _css_buttons() -> str:
     }
     [data-testid="stBaseButton-secondary"]:hover p,
     [data-testid="stBaseButton-secondary"]:hover span,
+    [data-testid="stBaseButton-secondaryFormSubmit"]:hover p,
+    [data-testid="stBaseButton-secondaryFormSubmit"]:hover span,
     .stDownloadButton > button:hover p,
     .stDownloadButton > button:hover span {
         color: var(--rp-accent) !important;
@@ -380,17 +398,23 @@ def _css_buttons() -> str:
     }
     [data-testid="stBaseButton-primary"] p,
     [data-testid="stBaseButton-primary"] span,
-    [data-testid="stBaseButton-primary"] div {
+    [data-testid="stBaseButton-primary"] div,
+    [data-testid="stBaseButton-primaryFormSubmit"] p,
+    [data-testid="stBaseButton-primaryFormSubmit"] span,
+    [data-testid="stBaseButton-primaryFormSubmit"] div {
         color: var(--rp-btn-pri-fg) !important;
         margin: 0 !important;
     }
-    [data-testid="stBaseButton-primary"]:hover {
+    [data-testid="stBaseButton-primary"]:hover,
+    [data-testid="stBaseButton-primaryFormSubmit"]:hover {
         background-color: var(--rp-accent) !important;
         border-color: var(--rp-accent) !important;
         opacity: 0.92;
     }
     [data-testid="stBaseButton-secondary"]:disabled,
-    [data-testid="stBaseButton-primary"]:disabled {
+    [data-testid="stBaseButton-secondaryFormSubmit"]:disabled,
+    [data-testid="stBaseButton-primary"]:disabled,
+    [data-testid="stBaseButton-primaryFormSubmit"]:disabled {
         opacity: 0.45 !important;
         cursor: not-allowed !important;
     }
@@ -424,6 +448,10 @@ def _css_form_controls() -> str:
     }
     [data-testid="stTextInput"] div[data-baseweb="input"],
     [data-testid="stTextInput"] div[data-baseweb="base-input"],
+    [data-testid="stTextInput"] div.react-aria-TextField,
+    [data-testid="stTextInput"] div.react-aria-TextField > div,
+    [data-testid="stTextInput"] [data-testid="stTextInputRootElement"],
+    [data-testid="stTextInput"] [data-testid="stTextInputRootElement"] > div,
     [data-testid="stNumberInput"] div[data-baseweb="input"],
     [data-testid="stNumberInput"] div[data-baseweb="base-input"],
     [data-testid="stDateInput"] div[data-baseweb="input"],
@@ -431,12 +459,19 @@ def _css_form_controls() -> str:
     [data-testid="stTextArea"] div[data-baseweb="textarea"] {
         background-color: var(--rp-input-bg) !important;
         color: var(--rp-text) !important;
-        border: 1px solid var(--rp-border) !important;
         border-radius: 0 !important;
         box-shadow: none !important;
+    }
+    [data-testid="stTextInput"] [data-testid="stTextInputRootElement"],
+    [data-testid="stNumberInput"] div[data-baseweb="input"],
+    [data-testid="stDateInput"] div[data-baseweb="input"],
+    [data-testid="stTextArea"] div[data-baseweb="textarea"] {
+        border: 1px solid var(--rp-border) !important;
         min-height: 38px !important;
     }
     [data-testid="stTextInput"] button,
+    [data-testid="stTextInput"] div[data-baseweb="input"] > div:last-child,
+    div.react-aria-TextField button,
     [data-testid="stNumberInput"] button,
     [data-testid="stDateInput"] button {
         background-color: var(--rp-surface) !important;
@@ -445,27 +480,58 @@ def _css_form_controls() -> str:
         border-radius: 0 !important;
     }
     [data-testid="stTextInput"] svg,
+    div.react-aria-TextField svg,
     [data-testid="stNumberInput"] svg,
     [data-testid="stDateInput"] svg {
         fill: var(--rp-text) !important;
         color: var(--rp-text) !important;
     }
 
-    /* Selectboxes */
-    [data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+    /* Tooltip ? icon contrast */
+    [data-testid="stTooltipHoverTarget"],
+    [data-testid="stTooltipIcon"] {
+        color: var(--rp-muted) !important;
+        background: transparent !important;
+    }
+    [data-testid="stTooltipHoverTarget"] svg,
+    [data-testid="stTooltipIcon"] svg {
+        color: var(--rp-muted) !important;
+        stroke: var(--rp-muted) !important;
+        fill: none !important;
+    }
+
+    /* Selectboxes (BaseWeb + React Aria ComboBox) */
+    [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+    [data-testid="stSelectbox"] div[data-baseweb="select"] > div > div,
+    [data-testid="stSelectbox"] div[data-baseweb="select"] input,
+    [data-testid="stSelectbox"] div.react-aria-ComboBox,
+    [data-testid="stSelectbox"] div.react-aria-ComboBox div,
+    [data-testid="stSelectbox"] div.react-aria-ComboBox input[role="combobox"] {
         background-color: var(--rp-input-bg) !important;
         color: var(--rp-text) !important;
-        border: 1px solid var(--rp-border) !important;
         border-radius: 0 !important;
-        min-height: 38px !important;
         box-shadow: none !important;
     }
+    [data-testid="stSelectbox"] div[data-baseweb="select"] > div:first-child,
+    [data-testid="stSelectbox"] div.react-aria-ComboBox > div[role="group"] {
+        border: 1px solid var(--rp-border) !important;
+        min-height: 38px !important;
+    }
+    [data-testid="stSelectbox"] div.react-aria-ComboBox button[aria-label="Open"],
+    [data-testid="stSelectbox"] div.react-aria-ComboBox button {
+        background-color: var(--rp-input-bg) !important;
+        color: var(--rp-text) !important;
+        border: none !important;
+    }
     [data-testid="stSelectbox"] div[data-baseweb="select"] span,
-    [data-testid="stSelectbox"] div[data-baseweb="select"] div {
+    [data-testid="stSelectbox"] div[data-baseweb="select"] div,
+    [data-testid="stSelectbox"] div.react-aria-ComboBox span,
+    [data-testid="stSelectbox"] div.react-aria-ComboBox div {
         color: var(--rp-text) !important;
     }
     [data-testid="stSelectbox"] svg {
         fill: var(--rp-text) !important;
+        color: var(--rp-text) !important;
     }
 
     /* Checkboxes & Radio Buttons */
@@ -480,12 +546,15 @@ def _css_form_controls() -> str:
         line-height: 1.35 !important;
     }
 
-    /* BaseWeb Portals (Dropdown Menus, Datepicker Calendar, Popovers mounted on body) */
+    /* BaseWeb + React Aria Portals (Dropdown Menus, Datepicker Calendar, Popovers mounted on body) */
     div[data-baseweb="popover"],
     div[data-baseweb="popover"] > div,
     div[data-baseweb="menu"],
     ul[data-baseweb="menu"],
     ul[role="listbox"],
+    div.react-aria-Popover,
+    div.react-aria-ListBox,
+    div[role="listbox"],
     div[data-baseweb="calendar"],
     div[data-baseweb="datepicker"] {
         background-color: var(--rp-surface) !important;
@@ -496,13 +565,20 @@ def _css_form_controls() -> str:
     div[data-baseweb="popover"] *,
     div[data-baseweb="menu"] *,
     ul[role="listbox"] li,
+    div.react-aria-Popover *,
+    div.react-aria-ListBox [role="option"],
+    div[role="listbox"] [role="option"],
     div[data-baseweb="calendar"] * {
         color: var(--rp-text) !important;
         border-radius: 0 !important;
     }
     ul[role="listbox"] li:hover,
     ul[role="listbox"] li[aria-selected="true"],
-    div[data-baseweb="menu"] [role="option"]:hover {
+    div[data-baseweb="menu"] [role="option"]:hover,
+    div.react-aria-ListBox [role="option"]:hover,
+    div.react-aria-ListBox [role="option"][aria-selected="true"],
+    div[role="listbox"] [role="option"]:hover,
+    div[role="listbox"] [role="option"][aria-selected="true"] {
         background-color: var(--rp-surface-alt) !important;
     }
     div[data-baseweb="calendar"] button {
@@ -571,15 +647,24 @@ def _css_containers_and_alerts() -> str:
     }
 
     /* Alerts / Status Messages */
-    [data-testid="stAlert"] {
+    [data-testid="stAlert"],
+    [data-testid="stAlert"] > div,
+    [data-testid="stAlertContainer"],
+    [data-baseweb="notification"] {
         border-radius: 0 !important;
-        border: 1px solid var(--rp-border) !important;
         background-color: var(--rp-surface) !important;
         color: var(--rp-text) !important;
     }
+    [data-testid="stAlert"] {
+        border: 1px solid var(--rp-border) !important;
+    }
     [data-testid="stAlert"] p,
-    [data-testid="stAlert"] div {
+    [data-testid="stAlert"] span,
+    [data-testid="stAlert"] div,
+    [data-testid="stAlertContainer"] p,
+    [data-testid="stAlertContainer"] svg {
         color: var(--rp-text) !important;
+        fill: var(--rp-text) !important;
     }
     """
 

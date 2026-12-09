@@ -15,7 +15,14 @@ from core.database import (
 )
 from core.formatting import format_currency
 from core.models import AnalyticsBundle, StructuredAIBrief
-from modules.state_helpers import get_active_theme, run_full_workflow_in_session
+from core.security import escape_html
+from core.storage import load_report_artifact
+from modules.state_helpers import (
+    check_user_permission,
+    get_active_theme,
+    get_current_user,
+    run_full_workflow_in_session,
+)
 from modules.styles import (
     render_kpi_strip,
     render_masthead,
@@ -48,10 +55,15 @@ def render_daily_brief() -> None:
         ],
     )
 
+    can_generate = check_user_permission("generate_reports")
+    can_approve = check_user_permission("approve_reports")
+    can_deliver = check_user_permission("deliver_reports")
+    user = get_current_user() or {"username": "Operator", "role": "Analyst"}
+
     history = list_daily_reports(limit=25)
     c_gen, c_sel, c_load = st.columns([1.2, 2.0, 1.0], vertical_alignment="bottom")
     with c_gen:
-        if st.button("GENERATE & SAVE BRIEF", type="primary", width="stretch", key="db_gen_btn"):
+        if st.button("GENERATE & SAVE BRIEF", type="primary", width="stretch", key="db_gen_btn", disabled=not can_generate):
             with st.spinner("Running validation, Python KPI engine, and AI narrative generator..."):
                 run_full_workflow_in_session(trigger_type="manual")
             st.rerun()
@@ -82,10 +94,10 @@ def render_daily_brief() -> None:
     cur = bundle.currency
     st.markdown(
         f"<div class='rp-notice'><strong>VERIFICATION BOUNDARY:</strong> "
-        f"Numerical metrics are calculated deterministically by Python ({cur}). Narrative sections below are produced in "
-        f"<strong>{brief.mode.upper()}</strong> ({brief.model_used}). "
+        f"Numerical metrics are calculated deterministically by Python ({escape_html(cur)}). Narrative sections below are produced in "
+        f"<strong>{escape_html(brief.mode.upper())}</strong> ({escape_html(brief.model_used)}). "
         f"{'SYNTHETIC DEMONSTRATION DATA ACTIVE. ' if brief.is_synthetic_demo else ''}"
-        f"Quality Score: <strong>{bundle.data_quality_score}/100 ({bundle.reliability_status})</strong></div>",
+        f"Quality Score: <strong>{bundle.data_quality_score}/100 ({escape_html(bundle.reliability_status)})</strong></div>",
         unsafe_allow_html=True,
     )
 
@@ -98,7 +110,7 @@ def render_daily_brief() -> None:
     ])
 
     render_section_header("A. EXECUTIVE SUMMARY")
-    st.markdown(f'<div class="rp-editorial">{brief.executive_summary}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="rp-editorial">{escape_html(brief.executive_summary)}</div>', unsafe_allow_html=True)
 
     render_section_header("B. SALES PERFORMANCE")
     st.write(brief.sales_performance)
@@ -145,8 +157,10 @@ def render_daily_brief() -> None:
     render_table(pd.DataFrame(ts_rows))
 
     render_section_header("EXPORT SNAPSHOT (PDF · 8-SHEET EXCEL · CSV · HTML)")
-    pdf_path = generate_daily_brief_pdf(bundle, brief, report_id=latest_report_id)
-    pdf_bytes = Path(pdf_path).read_bytes()
+    pdf_bytes = load_report_artifact(latest_report_id, "pdf") if latest_report_id else None
+    if not pdf_bytes:
+        pdf_path = generate_daily_brief_pdf(bundle, brief, report_id=latest_report_id)
+        pdf_bytes = Path(pdf_path).read_bytes()
     xlsx_bytes = export_daily_brief_excel_bytes(bundle, brief, validations=vals, report_id=latest_report_id)
     csv_bytes = export_daily_brief_csv_bytes(bundle)
     html_download = render_daily_brief_html(bundle, brief, report_id=latest_report_id, theme="light")
@@ -167,18 +181,69 @@ def render_daily_brief() -> None:
         cur_status = rec.get("approval_status", "PENDING_APPROVAL") if rec else "PENDING_APPROVAL"
         st.markdown(f"**CURRENT LIFECYCLE STATUS:** `{cur_status}`")
 
-        a1, a2, a3, a4 = st.columns([1.4, 1.4, 1.0, 1.0], vertical_alignment="bottom")
-        approver = a1.text_input("Manager Name / Initials", value="Store Manager", key="approver_name")
-        comment = a2.text_input("Approval / Rejection Note", value="", key="approver_comment")
-        if a3.button("APPROVE REPORT", type="primary", width="stretch", key="db_approve_btn"):
-            update_report_approval(latest_report_id, "APPROVED", approver or "Store Manager", comment)
-            st.success(f"Report {latest_report_id} APPROVED for SMTP delivery.")
-            st.rerun()
-        if a4.button("REJECT & REGENERATE", width="stretch", key="db_reject_btn"):
-            update_report_approval(latest_report_id, "REJECTED", approver or "Store Manager", comment or "Rejected for regeneration")
-            with st.spinner("Regenerating fresh daily brief..."):
-                run_full_workflow_in_session(trigger_type="manual")
-            st.rerun()
+        if can_approve and cur_status == "PENDING_APPROVAL":
+            a1, a2, a3, a4 = st.columns([1.4, 1.4, 1.0, 1.0], vertical_alignment="bottom")
+            approver = a1.text_input("Manager Name / Initials", value=user.get("full_name") or user.get("username"), key="approver_name")
+            comment = a2.text_input("Approval / Rejection Note", value="", key="approver_comment")
+            if a3.button("APPROVE REPORT", type="primary", width="stretch", key="db_approve_btn"):
+                try:
+                    update_report_approval(
+                        latest_report_id,
+                        "APPROVED",
+                        approver or user["username"],
+                        comment,
+                        actor_role=user["role"],
+                    )
+                    st.success(f"Report {latest_report_id} APPROVED for SMTP delivery.")
+                    st.rerun()
+                except (PermissionError, ValueError) as exc:
+                    st.error(str(exc))
+            if a4.button("REJECT & REGENERATE", width="stretch", key="db_reject_btn"):
+                try:
+                    update_report_approval(
+                        latest_report_id,
+                        "REJECTED",
+                        approver or user["username"],
+                        comment or "Rejected for regeneration",
+                        actor_role=user["role"],
+                    )
+                    with st.spinner("Regenerating fresh daily brief..."):
+                        run_full_workflow_in_session(trigger_type="manual")
+                    st.rerun()
+                except (PermissionError, ValueError) as exc:
+                    st.error(str(exc))
+        elif cur_status == "DELIVERED":
+            st.info(f"Delivered to {rec.get('recipient_email')} at {rec.get('email_sent_at')}. Delivered reports are immutable.")
+        elif not can_approve:
+            st.info("Read-only Analyst view: Manager or Admin role is required to approve or reject reports.")
+
+        if can_deliver and cur_status == "APPROVED":
+            from config.settings import get_smtp_password
+            from core.emailer import send_approved_report_email
+
+            cfg = st.session_state["app_settings"]
+            smtp_pass = get_smtp_password(st.session_state.get("smtp_password_override", ""))
+            with st.expander("DELIVER APPROVED REPORT VIA SMTP"):
+                d_c1, d_c2 = st.columns([2.0, 1.0], vertical_alignment="bottom")
+                rec_email = d_c1.text_input("Recipient Email", value=cfg.default_recipient_email, key="db_deliver_email")
+                if d_c2.button("SEND APPROVED REPORT", type="primary", width="stretch", key="db_deliver_btn"):
+                    ok, msg = send_approved_report_email(
+                        report_id=latest_report_id,
+                        recipient_email=rec_email,
+                        smtp_host=cfg.smtp_host,
+                        smtp_port=cfg.smtp_port,
+                        smtp_username=cfg.smtp_username,
+                        smtp_password=smtp_pass,
+                        use_tls=cfg.smtp_use_tls,
+                        sender_email=cfg.smtp_sender_email,
+                        actor_username=user["username"],
+                        actor_role=user["role"],
+                    )
+                    if ok:
+                        st.success(msg)
+                        st.rerun()
+                    else:
+                        st.error(msg)
 
         appr_hist = list_report_approval_history(latest_report_id)
         if appr_hist:

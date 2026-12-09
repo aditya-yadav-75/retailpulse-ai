@@ -4,7 +4,7 @@
 
 - **Pytest Suite**: `19 passed` across 6 test modules (`tests/test_analytics.py`, `tests/test_validation.py`, `tests/test_missing_data.py`, `tests/test_ai_output.py`, `tests/test_workflow.py`, `tests/test_formatting_and_exports.py`).
 - **Validation Lab Executable Suite**: `28 / 28 PASS` (`TC01–TC28`) executed programmatically via `core/validation_lab_runner.py`.
-- **Excel Test Sheet Artifact**: [retailpulse_validation_test_sheet.xlsx](file:///Users/adityayadav/Downloads/retailpulse-ai/reports/samples/retailpulse_validation_test_sheet.xlsx)
+- **Excel Test Sheet Artifact**: [retailpulse_validation_test_sheet.xlsx](../reports/samples/retailpulse_validation_test_sheet.xlsx)
 
 ## 2. Numerical Accuracy Test Matrix (TC01–TC08)
 

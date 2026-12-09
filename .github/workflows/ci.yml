@@ -1,0 +1,95 @@
+name: RETAILPULSE AI CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies and linter
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install ruff
+
+      - name: Python bytecode compile check
+        run: python -m compileall -q app.py run_scheduler.py ai config core modules reports tests
+
+      - name: Run Ruff lint checks
+        run: ruff check app.py run_scheduler.py ai config core modules reports tests --select E9,F63,F7,F82
+
+      - name: Verify required files & n8n JSON validity
+        run: |
+          python -c "
+          import json
+          from pathlib import Path
+          required = [
+              'app.py', 'run_scheduler.py', 'requirements.txt', '.env.example',
+              '.streamlit/config.toml', '.streamlit/secrets.toml.example',
+              'prompts/retail_analyst_system_prompt.txt',
+              'workflow/retailpulse_n8n_workflow.json',
+              'reports/samples/sample_daily_brief.pdf',
+              'reports/samples/sample_daily_brief.xlsx',
+              'reports/samples/sample_daily_brief.html',
+              'reports/samples/retailpulse_validation_test_sheet.xlsx',
+          ]
+          for p in required:
+              assert Path(p).exists(), f'Missing required file: {p}'
+          wf = json.loads(Path('workflow/retailpulse_n8n_workflow.json').read_text())
+          assert len(wf.get('nodes', [])) >= 15
+          print('Required files and n8n workflow JSON verified.')
+          "
+
+      - name: Secret hygiene scan
+        run: |
+          python -c "
+          import re, pathlib
+          pat = re.compile(r'AIza[0-9A-Za-z\-_]{20,}|BEGIN [A-Z ]*PRIVATE KEY')
+          hits = []
+          for p in pathlib.Path('.').rglob('*'):
+              if p.is_file() and '.git' not in p.parts and '.venv' not in p.parts:
+                  try:
+                      txt = p.read_text(encoding='utf-8', errors='ignore')
+                      if pat.search(txt):
+                          hits.append(str(p))
+                  except Exception:
+                      pass
+          assert not hits, f'Potential secrets found in: {hits}'
+          print('Secret scan passed.')
+          "
+
+      - name: Run Pytest suite
+        run: pytest -v --junitxml=test-report.xml
+
+      - name: Run Validation Lab CLI (TC01-TC28)
+        run: python core/validation_lab_runner.py
+
+      - name: Verify Streamlit application startup
+        run: |
+          python -c "
+          from streamlit.testing.v1 import AppTest
+          at = AppTest.from_file('app.py', default_timeout=25)
+          at.run()
+          assert not at.exception, f'Startup exception: {at.exception}'
+          print('Streamlit AppTest startup verified.')
+          "
+
+      - name: Upload test report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-results
+          path: test-report.xml
