@@ -1,0 +1,25 @@
+section,metric,value
+Meta,reporting_date,2026-12-09
+Meta,reporting_period,Daily Brief — 2026-12-09
+Meta,currency,INR
+Meta,reliability_status,PARTIAL
+Meta,data_quality_score,96.56
+Meta,is_synthetic_demo,True
+Sales,gross_revenue,95023.0
+Sales,total_discounts,1350.0
+Sales,net_revenue,93673.0
+Sales,revenue_growth_pct,-56.86
+Sales,total_units_sold,32
+Sales,total_transactions,17
+Sales,average_transaction_value,5510.18
+Inventory,total_skus,22
+Inventory,total_stock_valuation,511695.0
+Inventory,low_stock_count,4
+Inventory,out_of_stock_count,2
+Workforce,scheduled_employees,16
+Workforce,present_employees,13
+Workforce,absent_employees,2
+Workforce,attendance_percentage,81.25
+Feedback,total_feedback,8
+Feedback,average_rating,2.38
+Feedback,negative_pct,62.5

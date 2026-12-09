@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RETAILPULSE // Daily Intelligence — 2026-12-09</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&display=swap');
+    :root {
+      --bg: #F3F1EB;
+      --surface: #E8E6DF;
+      --ink: #111111;
+      --muted: #686868;
+      --border: #222222;
+      --accent: #B5121B;
+      --success: #356B4B;
+      --warning: #A87516;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 36px 40px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 3px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .brand { font-size: 13px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
+    .title { font-size: 32px; font-weight: 800; letter-spacing: -0.025em; margin: 4px 0 0 0; }
+    .meta { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-align: right; }
+    .notice {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 10px 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      margin-bottom: 22px;
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 2px solid var(--border);
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .kpi-cell {
+      padding: 16px;
+      border-right: 1px solid var(--border);
+    }
+    .kpi-cell:last-child { border-right: none; }
+    .kpi-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+    .kpi-value {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 6px;
+      white-space: nowrap;
+    }
+    .section { margin-bottom: 24px; padding-top: 14px; border-top: 1px solid var(--border); break-inside: avoid; }
+    .section-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .editorial-lead {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.55;
+      margin: 8px 0 12px 0;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+    th {
+      text-align: left;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border-bottom: 2px solid var(--border);
+      padding: 8px 6px;
+      color: var(--muted);
+    }
+    td { border-bottom: 1px solid #C8C4BA; padding: 8px 6px; vertical-align: top; }
+    .mono { font-family: 'IBM Plex Mono', monospace; }
+    .crit { color: var(--accent); font-weight: 700; }
+    .warn { color: var(--warning); font-weight: 700; }
+    .ok { color: var(--success); font-weight: 700; }
+    footer {
+      border-top: 2px solid var(--border);
+      padding-top: 12px;
+      margin-top: 32px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    @media (max-width: 768px) {
+      body { padding: 18px 16px; }
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-cell { border-bottom: 1px solid var(--border); }
+      .meta { text-align: left; }
+    }
+    @media print {
+      body { background: #FFFFFF; padding: 12px 16px; }
+      .notice { background: #F5F5F5; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="masthead">
+      <div>
+        <div class="brand">RETAILPULSE // OPERATIONS INTELLIGENCE</div>
+        <h1 class="title">DAILY INTELLIGENCE BRIEF</h1>
+      </div>
+      <div class="meta">
+        <div>REPORT ID: RPT-20261209-B58FE6</div>
+        <div>REPORT DATE: 2026-12-09 | CURRENCY: INR</div>
+        <div>PERIOD: Daily Brief — 2026-12-09</div>
+        <div>GENERATED: 2026-12-09 11:49:59</div>
+        <div>AI MODE: OFFLINE_DEMO (offline-deterministic-rule-engine)</div>
+      </div>
+    </div>
+
+    <div class="notice">
+      <strong>VERIFICATION NOTICE:</strong>
+      SYNTHETIC DEMONSTRATION DATA ACTIVE. 
+      Reliability: <strong>PARTIAL</strong> (Quality Score: <strong>96.56/100</strong>) |
+      Code Calculates · AI Interprets · Validation Verifies · Humans Approve.
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-cell">
+        <div class="kpi-label">Net Revenue</div>
+        <div class="kpi-value">
+          
+            ₹93,673.00
+          
+        </div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Revenue Growth</div>
+        <div class="kpi-value">
+          
+            -56.86%
+          
+        </div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Units / Orders</div>
+        <div class="kpi-value">
+          
+            32 / 17
+          
+        </div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Attendance / Rating</div>
+        <div class="kpi-value">
+          81.25% / 2.38
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-tag">A. Executive Summary</div>
+      <p class="editorial-lead">[OFFLINE DEMO — SYNTHETIC DATA]  Daily operations brief for 2026-12-09 (INR) covers all four feeds (Reliability: PARTIAL, Data Quality Score: 96.56/100). Net revenue reached ₹93,673.00 across 17 validated order(s) and 32 unit(s). Revenue decreased by 56.86% compared to 2026-12-08.</p>
+    </div>
+
+    <div class="section">
+      <div class="section-tag">B. Sales Performance</div>
+      <p>Observed facts (INR): Gross revenue ₹95,023.00, discounts ₹1,350.00, net revenue ₹93,673.00 (ATV: ₹5,510.18, ASP: ₹2,927.28). Leading category: Home Appliances. Top product: HEPA Compact Air Purifier (₹44,895.00). Period-over-period revenue delta: -₹1,23,482.00 (-56.86%).</p>
+      
+      <table>
+        <thead><tr><th>SKU</th><th>Product</th><th>Category</th><th>Units</th><th>Revenue (INR)</th></tr></thead>
+        <tbody>
+          
+          <tr>
+            <td class="mono">SKU-302</td>
+            <td>HEPA Compact Air Purifier</td>
+            <td>Home Appliances</td>
+            <td class="mono">5</td>
+            <td class="mono">₹44,895.00</td>
+          </tr>
+          
+          <tr>
+            <td class="mono">SKU-101</td>
+            <td>Wireless Noise-Cancelling Headphones</td>
+            <td>Electronics</td>
+            <td class="mono">2</td>
+            <td class="mono">₹9,998.00</td>
+          </tr>
+          
+          <tr>
+            <td class="mono">SKU-402</td>
+            <td>Sonic Electric Toothbrush</td>
+            <td>Personal Care</td>
+            <td class="mono">3</td>
+            <td class="mono">₹8,997.00</td>
+          </tr>
+          
+          <tr>
+            <td class="mono">SKU-603</td>
+            <td>Cork Yoga Mat 6mm</td>
+            <td>Lifestyle</td>
+            <td class="mono">3</td>
+            <td class="mono">₹7,247.00</td>
+          </tr>
+          
+          <tr>
+            <td class="mono">SKU-304</td>
+            <td>Handheld Garment Steamer</td>
+            <td>Home Appliances</td>
+            <td class="mono">3</td>
+            <td class="mono">₹6,897.00</td>
+          </tr>
+          
+        </tbody>
+      </table>
+      
+    </div>
+
+    <div class="section">
+      <div class="section-tag">C. Inventory Intelligence</div>
+      <p>Observed facts (INR): 22 validated SKUs hold 709 units valued at ₹5,11,695.00 (availability 90.91%). Critical out-of-stock SKUs (2): Wireless Noise-Cancelling Headphones, Single-Origin Arabica Beans 500g. Low-stock SKUs (4): 4K USB-C Hub Adapter (5/12), Espresso Pod Brewer (3/8), Sonic Electric Toothbrush (7/12), Insulated Steel Flask 1L (10/15).</p>
+      
+      <table>
+        <thead><tr><th>SKU</th><th>Product</th><th>Available</th><th>Reorder</th><th>Days Left</th><th>Urgency</th></tr></thead>
+        <tbody>
+          
+          <tr>
+            <td class="mono">SKU-101</td>
+            <td>Wireless Noise-Cancelling Headphones</td>
+            <td class="mono">0</td>
+            <td class="mono">15</td>
+            <td class="mono">0.0</td>
+            <td class="mono crit">CRITICAL (OOS)</td>
+          </tr>
+          
+          <tr>
+            <td class="mono">SKU-501</td>
+            <td>Single-Origin Arabica Beans 500g</td>
+            <td class="mono">0</td>
+            <td class="mono">25</td>
+            <td class="mono">0.0</td>
+            <td class="mono crit">CRITICAL (OOS)</td>
+          </tr>
+          
+          <tr>
+            <td class="mono">SKU-301</td>
+            <td>Espresso Pod Brewer</td>
+            <td class="mono">3</td>
+            <td class="mono">8</td>
+            <td class="mono">2.3</td>
+            <td class="mono warn">HIGH</td>
+          </tr>
+          
+          <tr>
+            <td class="mono">SKU-102</td>
+            <td>4K USB-C Hub Adapter</td>
+            <td class="mono">5</td>
+            <td class="mono">12</td>
+            <td class="mono">3.9</td>
+            <td class="mono warn">HIGH</td>
+          </tr>
+          
+          <tr>
+            <td class="mono">SKU-402</td>
+            <td>Sonic Electric Toothbrush</td>
+            <td class="mono">7</td>
+            <td class="mono">12</td>
+            <td class="mono">4.1</td>
+            <td class="mono warn">HIGH</td>
+          </tr>
+          
+          <tr>
+            <td class="mono">SKU-601</td>
+            <td>Insulated Steel Flask 1L</td>
+            <td class="mono">10</td>
+            <td class="mono">15</td>
+            <td class="mono">5.4</td>
+            <td class="mono warn">HIGH</td>
+          </tr>
+          
+        </tbody>
+      </table>
+      
+    </div>
+
+    <div class="section">
+      <div class="section-tag">D. Workforce Performance</div>
+      <p>Observed facts: 13 of 16 scheduled employees were present (81.25% attendance), with 2 absent and 1 unknown status (never counted as absent). Total recorded hours worked: 104.0h.</p>
+      
+      <table>
+        <thead><tr><th>Shift</th><th>Scheduled</th><th>Present</th><th>Absent</th><th>Unknown</th><th>Attendance</th></tr></thead>
+        <tbody>
+          
+          <tr>
+            <td>Afternoon</td>
+            <td class="mono">5</td>
+            <td class="mono">4</td>
+            <td class="mono">1</td>
+            <td class="mono">0</td>
+            <td class="mono">80.0%</td>
+          </tr>
+          
+          <tr>
+            <td>Evening</td>
+            <td class="mono">6</td>
+            <td class="mono">4</td>
+            <td class="mono">1</td>
+            <td class="mono">1</td>
+            <td class="mono">66.67%</td>
+          </tr>
+          
+          <tr>
+            <td>Morning</td>
+            <td class="mono">5</td>
+            <td class="mono">5</td>
+            <td class="mono">0</td>
+            <td class="mono">0</td>
+            <td class="mono">100.0%</td>
+          </tr>
+          
+        </tbody>
+      </table>
+      
+    </div>
+
+    <div class="section">
+      <div class="section-tag">E. Customer Experience</div>
+      <p>Observed facts: 8 valid feedback entries yielded an average rating of 2.38/5.0 (25.0% positive, 12.5% neutral, 62.5% negative). Delivery complaints: 3, Product complaints: 2, Service complaints: 1. Leading themes: Delivery delays (3), Pricing (2), Customer support (1).</p>
+      
+      <table>
+        <thead><tr><th>Complaint Theme</th><th>Occurrences</th><th>Linked Feedback IDs</th></tr></thead>
+        <tbody>
+          
+          <tr>
+            <td>Delivery delays</td>
+            <td class="mono">3</td>
+            <td class="mono">FB-1209-550, FB-1209-551, FB-1209-552</td>
+          </tr>
+          
+          <tr>
+            <td>Pricing</td>
+            <td class="mono">2</td>
+            <td class="mono">FB-1209-553, FB-1209-555</td>
+          </tr>
+          
+          <tr>
+            <td>Customer support</td>
+            <td class="mono">1</td>
+            <td class="mono">FB-1209-552</td>
+          </tr>
+          
+        </tbody>
+      </table>
+      
+    </div>
+
+    <div class="section">
+      <div class="section-tag">F. Operational Risks</div>
+      
+      <table>
+        <thead><tr><th>Severity</th><th>Domain</th><th>Risk</th><th>Supporting Evidence</th></tr></thead>
+        <tbody>
+          
+          <tr>
+            <td class="mono warn">WARNING</td>
+            <td class="mono">Sales</td>
+            <td>Revenue contracted by 56.86% day-over-day.</td>
+            <td>₹93,673.00 vs ₹2,17,155.00.</td>
+          </tr>
+          
+          <tr>
+            <td class="mono crit">CRITICAL</td>
+            <td class="mono">Inventory</td>
+            <td>2 active SKU(s) at zero stock.</td>
+            <td>Affected: Wireless Noise-Cancelling Headphones, Single-Origin Arabica Beans 500g.</td>
+          </tr>
+          
+          <tr>
+            <td class="mono crit">CRITICAL</td>
+            <td class="mono">Customer Experience</td>
+            <td>Elevated negative sentiment (62.5%).</td>
+            <td>Average rating 2.38/5.0 across 8 entries.</td>
+          </tr>
+          
+          <tr>
+            <td class="mono ">EMERGING</td>
+            <td class="mono">Workforce</td>
+            <td>Incomplete shift coverage &amp; unverified attendance status.</td>
+            <td>2 absent, 1 unknown.</td>
+          </tr>
+          
+        </tbody>
+      </table>
+      
+    </div>
+
+    <div class="section">
+      <div class="section-tag">G. Recommended Management Actions</div>
+      
+      <table>
+        <thead><tr><th>#</th><th>Domain</th><th>Issue</th><th>Recommended Action</th><th>Evidence & Expected Impact</th></tr></thead>
+        <tbody>
+          
+          <tr>
+            <td class="mono">1</td>
+            <td class="mono">Inventory</td>
+            <td>Out-of-stock and low-stock SKUs</td>
+            <td>Initiate replenishment orders for out-of-stock and below-reorder SKUs.</td>
+            <td>2 out-of-stock and 4 low-stock SKU(s) detected. <br><em>Impact: Prevents ongoing lost revenue on high-demand SKUs.</em></td>
+          </tr>
+          
+          <tr>
+            <td class="mono">2</td>
+            <td class="mono">Customer Experience</td>
+            <td>Repeated &#39;Delivery delays&#39; complaints</td>
+            <td>Audit fulfillment SLA and customer escalation logs behind &#39;Delivery delays&#39; complaints.</td>
+            <td>3 negative feedback record(s) linked to Delivery delays (IDs: FB-1209-550, FB-1209-551, FB-1209-552). <br><em>Impact: Improves customer rating recovery and reduces support backlog.</em></td>
+          </tr>
+          
+          <tr>
+            <td class="mono">3</td>
+            <td class="mono">Workforce</td>
+            <td>Recorded absences and unknown check-in statuses</td>
+            <td>Confirm missing check-ins and rebalance shift floor coverage for absent staff.</td>
+            <td>2 absent and 1 unknown attendance status. <br><em>Impact: Stabilizes checkout throughput and floor assistance.</em></td>
+          </tr>
+          
+        </tbody>
+      </table>
+      
+    </div>
+
+    <div class="section">
+      <div class="section-tag">H. Data Reliability Statement & Source Timestamps</div>
+      <p>SYNTHETIC DEMO DATA (INR) — Reliability Classification: PARTIAL | Overall Data Quality Score: 96.56/100 | Reporting Period: Daily Brief — 2026-12-09 | Currency: INR. Degradation Reasons: Sales feed is Incomplete (147/151 accepted, completeness 97.35%).; Inventory feed is Incomplete (22/23 accepted, completeness 95.65%).; Staffing feed is Incomplete (112/112 accepted, completeness 100.0%).; Feedback feed is Incomplete (56/57 accepted, completeness 98.25%).</p>
+      <table>
+        <thead><tr><th>Feed</th><th>Classification</th><th>Completeness</th><th>Quality Score</th><th>Accepted / Total</th><th>Source Timestamp</th></tr></thead>
+        <tbody>
+          
+          <tr>
+            <td class="mono">SALES</td>
+            <td class="mono">PARTIAL</td>
+            <td class="mono">97.35%</td>
+            <td class="mono">97.35/100</td>
+            <td class="mono">147 / 151</td>
+            <td class="mono">2026-12-09 11:49:59</td>
+          </tr>
+          
+          <tr>
+            <td class="mono">INVENTORY</td>
+            <td class="mono">PARTIAL</td>
+            <td class="mono">95.65%</td>
+            <td class="mono">95.65/100</td>
+            <td class="mono">22 / 23</td>
+            <td class="mono">2026-12-09 11:49:59</td>
+          </tr>
+          
+          <tr>
+            <td class="mono">STAFFING</td>
+            <td class="mono">PARTIAL</td>
+            <td class="mono">100.0%</td>
+            <td class="mono">95.0/100</td>
+            <td class="mono">112 / 112</td>
+            <td class="mono">2026-12-09 11:49:59</td>
+          </tr>
+          
+          <tr>
+            <td class="mono">FEEDBACK</td>
+            <td class="mono">PARTIAL</td>
+            <td class="mono">98.25%</td>
+            <td class="mono">98.25/100</td>
+            <td class="mono">56 / 57</td>
+            <td class="mono">2026-12-09 11:49:59</td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      <span>RETAILPULSE AI — Case Study 175 | ITM Skills University</span>
+      <span>Code Calculates · AI Interprets · Validation Verifies · Humans Approve</span>
+    </footer>
+  </div>
+</body>
+</html>

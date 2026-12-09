@@ -1,0 +1,15 @@
+streamlit>=1.40.0
+pandas>=2.2.0
+numpy>=1.26.0
+pydantic>=2.9.0
+plotly>=5.24.0
+google-genai>=1.0.0
+apscheduler>=3.10.4
+reportlab>=4.2.0
+openpyxl>=3.1.5
+xlrd>=2.0.1
+python-dotenv>=1.0.1
+jinja2>=3.1.4
+pytest>=8.3.0
+gspread>=6.1.0
+google-auth>=2.35.0

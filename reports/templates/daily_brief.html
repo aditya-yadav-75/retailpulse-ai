@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RETAILPULSE // Daily Intelligence — {{ bundle.reporting_date }}</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&display=swap');
+    :root {
+      {% if theme == "dark" %}
+      --bg: #101010;
+      --surface: #181818;
+      --ink: #F3F1EB;
+      --muted: #A5A5A5;
+      --border: #454545;
+      --rule-light: #2D2D2D;
+      --accent: #D52A35;
+      --success: #4EA874;
+      --warning: #E0A632;
+      {% else %}
+      --bg: #F3F1EB;
+      --surface: #E9E7DF;
+      --ink: #111111;
+      --muted: #707070;
+      --border: #222222;
+      --rule-light: #C8C4BA;
+      --accent: #B5121B;
+      --success: #356B4B;
+      --warning: #A87516;
+      {% endif %}
+    }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 36px 40px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 3px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .brand { font-size: 13px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
+    .title { font-size: 32px; font-weight: 800; letter-spacing: -0.025em; margin: 4px 0 0 0; }
+    .meta { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-align: right; }
+    .notice {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 10px 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      margin-bottom: 22px;
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 2px solid var(--border);
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .kpi-cell {
+      padding: 16px;
+      border-right: 1px solid var(--border);
+    }
+    .kpi-cell:last-child { border-right: none; }
+    .kpi-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+    .kpi-value {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 6px;
+      white-space: nowrap;
+    }
+    .section { margin-bottom: 24px; padding-top: 14px; border-top: 1px solid var(--border); break-inside: avoid; }
+    .section-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .editorial-lead {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.55;
+      margin: 8px 0 12px 0;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+    th {
+      text-align: left;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border-bottom: 2px solid var(--border);
+      padding: 8px 6px;
+      color: var(--muted);
+    }
+    td { border-bottom: 1px solid var(--rule-light); padding: 8px 6px; vertical-align: top; }
+    .mono { font-family: 'IBM Plex Mono', monospace; }
+    .crit { color: var(--accent); font-weight: 700; }
+    .warn { color: var(--warning); font-weight: 700; }
+    .ok { color: var(--success); font-weight: 700; }
+    footer {
+      border-top: 2px solid var(--border);
+      padding-top: 12px;
+      margin-top: 32px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    @media (max-width: 768px) {
+      body { padding: 18px 16px; }
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-cell { border-bottom: 1px solid var(--border); }
+      .meta { text-align: left; }
+    }
+    @media print {
+      body { background: #FFFFFF; padding: 12px 16px; }
+      .notice { background: #F5F5F5; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="masthead">
+      <div>
+        <div class="brand">RETAILPULSE // OPERATIONS INTELLIGENCE</div>
+        <h1 class="title">DAILY INTELLIGENCE BRIEF</h1>
+      </div>
+      <div class="meta">
+        <div>REPORT ID: {{ report_id or "SNAPSHOT" }}</div>
+        <div>REPORT DATE: {{ bundle.reporting_date }} | CURRENCY: {{ bundle.currency }}</div>
+        <div>PERIOD: {{ bundle.reporting_period }}</div>
+        <div>GENERATED: {{ generated_at }}</div>
+        <div>AI MODE: {{ brief.mode | upper }} ({{ brief.model_used }})</div>
+      </div>
+    </div>
+
+    <div class="notice">
+      <strong>VERIFICATION NOTICE:</strong>
+      {% if bundle.is_synthetic_demo %}SYNTHETIC DEMONSTRATION DATA ACTIVE. {% endif %}
+      Reliability: <strong>{{ bundle.reliability_status }}</strong> (Quality Score: <strong>{{ bundle.data_quality_score }}/100</strong>) |
+      Code Calculates · AI Interprets · Validation Verifies · Humans Approve.
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-cell">
+        <div class="kpi-label">Net Revenue</div>
+        <div class="kpi-value">
+          {% if bundle.sales.available and bundle.sales.total_revenue is not none %}
+            {{ fmt_curr(bundle.sales.total_revenue, bundle.currency) }}
+          {% else %}N/A{% endif %}
+        </div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Revenue Growth</div>
+        <div class="kpi-value">
+          {% if bundle.sales.available and bundle.sales.revenue_growth_pct is not none %}
+            {{ "{:+.2f}%".format(bundle.sales.revenue_growth_pct) }}
+          {% else %}N/A{% endif %}
+        </div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Units / Orders</div>
+        <div class="kpi-value">
+          {% if bundle.sales.available and bundle.sales.total_units_sold is not none %}
+            {{ bundle.sales.total_units_sold }} / {{ bundle.sales.total_transactions }}
+          {% else %}N/A{% endif %}
+        </div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Attendance / Rating</div>
+        <div class="kpi-value">
+          {{ bundle.workforce.attendance_percentage if bundle.workforce.attendance_percentage is not none else "N/A" }}% / {{ bundle.feedback.average_rating if bundle.feedback.average_rating is not none else "N/A" }}
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-tag">A. Executive Summary</div>
+      <p class="editorial-lead">{{ brief.executive_summary }}</p>
+    </div>
+
+    <div class="section">
+      <div class="section-tag">B. Sales Performance</div>
+      <p>{{ brief.sales_performance }}</p>
+      {% if bundle.sales.best_selling_products %}
+      <table>
+        <thead><tr><th>SKU</th><th>Product</th><th>Category</th><th>Units</th><th>Revenue ({{ bundle.currency }})</th></tr></thead>
+        <tbody>
+          {% for p in bundle.sales.best_selling_products %}
+          <tr>
+            <td class="mono">{{ p.product_id }}</td>
+            <td>{{ p.product_name }}</td>
+            <td>{{ p.category }}</td>
+            <td class="mono">{{ p.units }}</td>
+            <td class="mono">{{ fmt_curr(p.revenue, bundle.currency) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <div class="section-tag">C. Inventory Intelligence</div>
+      <p>{{ brief.inventory_alerts }}</p>
+      {% if bundle.inventory.replenishment_requirements %}
+      <table>
+        <thead><tr><th>SKU</th><th>Product</th><th>Available</th><th>Reorder</th><th>Days Left</th><th>Urgency</th></tr></thead>
+        <tbody>
+          {% for p in bundle.inventory.replenishment_requirements %}
+          <tr>
+            <td class="mono">{{ p.product_id }}</td>
+            <td>{{ p.product_name }}</td>
+            <td class="mono">{{ p.available_stock }}</td>
+            <td class="mono">{{ p.reorder_level }}</td>
+            <td class="mono">{{ p.days_remaining if p.days_remaining is not none else "N/A" }}</td>
+            <td class="mono {% if p.available_stock == 0 %}crit{% else %}warn{% endif %}">{{ p.urgency }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <div class="section-tag">D. Workforce Performance</div>
+      <p>{{ brief.workforce_overview }}</p>
+      {% if bundle.workforce.attendance_by_shift %}
+      <table>
+        <thead><tr><th>Shift</th><th>Scheduled</th><th>Present</th><th>Absent</th><th>Unknown</th><th>Attendance</th></tr></thead>
+        <tbody>
+          {% for s in bundle.workforce.attendance_by_shift %}
+          <tr>
+            <td>{{ s.shift }}</td>
+            <td class="mono">{{ s.scheduled }}</td>
+            <td class="mono">{{ s.present }}</td>
+            <td class="mono">{{ s.absent }}</td>
+            <td class="mono">{{ s.unknown }}</td>
+            <td class="mono">{{ s.attendance_pct }}%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <div class="section-tag">E. Customer Experience</div>
+      <p>{{ brief.customer_feedback }}</p>
+      {% if bundle.feedback.common_complaint_themes %}
+      <table>
+        <thead><tr><th>Complaint Theme</th><th>Occurrences</th><th>Linked Feedback IDs</th></tr></thead>
+        <tbody>
+          {% for t in bundle.feedback.common_complaint_themes %}
+          <tr>
+            <td>{{ t.theme }}</td>
+            <td class="mono">{{ t.count }}</td>
+            <td class="mono">{{ t.feedback_ids | join(", ") }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <div class="section-tag">F. Operational Risks</div>
+      {% if brief.operational_risks %}
+      <table>
+        <thead><tr><th>Severity</th><th>Domain</th><th>Risk</th><th>Supporting Evidence</th></tr></thead>
+        <tbody>
+          {% for r in brief.operational_risks %}
+          <tr>
+            <td class="mono {% if r.severity == 'CRITICAL' %}crit{% elif r.severity == 'WARNING' %}warn{% endif %}">{{ r.severity }}</td>
+            <td class="mono">{{ r.domain }}</td>
+            <td>{{ r.risk }}</td>
+            <td>{{ r.evidence }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p>No operational risks flagged.</p>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <div class="section-tag">G. Recommended Management Actions</div>
+      {% if brief.priority_actions %}
+      <table>
+        <thead><tr><th>#</th><th>Domain</th><th>Issue</th><th>Recommended Action</th><th>Evidence & Expected Impact</th></tr></thead>
+        <tbody>
+          {% for act in brief.priority_actions %}
+          <tr>
+            <td class="mono">{{ act.priority }}</td>
+            <td class="mono">{{ act.domain }}</td>
+            <td>{{ act.issue or "Operational exception" }}</td>
+            <td>{{ act.action }}</td>
+            <td>{{ act.evidence }} {% if act.expected_impact %}<br><em>Impact: {{ act.expected_impact }}</em>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <div class="section-tag">H. Data Reliability Statement & Source Timestamps</div>
+      <p>{{ brief.data_reliability_statement or brief.data_quality }}</p>
+      <table>
+        <thead><tr><th>Feed</th><th>Classification</th><th>Completeness</th><th>Quality Score</th><th>Accepted / Total</th><th>Source Timestamp</th></tr></thead>
+        <tbody>
+          {% for name, meta in bundle.sources.items() %}
+          <tr>
+            <td class="mono">{{ name | upper }}</td>
+            <td class="mono">{{ meta.reliability_classification.value }}</td>
+            <td class="mono">{{ meta.completeness_pct }}%</td>
+            <td class="mono">{{ meta.data_quality_score }}/100</td>
+            <td class="mono">{{ meta.accepted_count }} / {{ meta.record_count }}</td>
+            <td class="mono">{{ meta.source_timestamp or "N/A" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      <span>RETAILPULSE AI — Case Study 175 | ITM Skills University</span>
+      <span>Code Calculates · AI Interprets · Validation Verifies · Humans Approve</span>
+    </footer>
+  </div>
+</body>
+</html>

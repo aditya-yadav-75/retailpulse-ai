@@ -1,0 +1,35 @@
+# Environments & Secrets
+.env
+.env.*
+!.env.example
+*service_account*.json
+*credentials*.json
+*.pem
+*.key
+
+# Python Virtual Environments & Caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local Database, Runtime State & Generated Outputs
+database/*.db
+database/*.sqlite*
+config/runtime_settings.json
+reports/generated/
+*.log
+*.tmp
+tmp/
+
+# Browser Automation & OS / Editor Artifacts
+browser_evidence/
+.DS_Store
+**/.DS_Store
+.vscode/
+.idea/

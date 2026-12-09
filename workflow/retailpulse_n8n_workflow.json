@@ -1,0 +1,203 @@
+{
+  "name": "RETAILPULSE AI — Daily Operational Brief Workflow (Case Study 175)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 21 * * *"
+            }
+          ]
+        }
+      },
+      "id": "node-schedule-trigger",
+      "name": "01. Schedule Trigger (21:00 Daily)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{$env.GSHEET_SALES_URL}}",
+          "mode": "url"
+        },
+        "sheetName": "sales"
+      },
+      "id": "node-fetch-sales",
+      "name": "02a. Retrieve Sales Feed",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [460, 140]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{$env.GSHEET_INVENTORY_URL}}",
+          "mode": "url"
+        },
+        "sheetName": "inventory"
+      },
+      "id": "node-fetch-inventory",
+      "name": "02b. Retrieve Inventory Feed",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [460, 260]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{$env.GSHEET_STAFFING_URL}}",
+          "mode": "url"
+        },
+        "sheetName": "staffing"
+      },
+      "id": "node-fetch-staffing",
+      "name": "02c. Retrieve Staffing Feed",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [460, 380]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{$env.GSHEET_FEEDBACK_URL}}",
+          "mode": "url"
+        },
+        "sheetName": "feedback"
+      },
+      "id": "node-fetch-feedback",
+      "name": "02d. Retrieve Feedback Feed",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [460, 500]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Placeholder representing RETAILPULSE Python validator (core/validator.py)\n// Verifies required columns, timestamps, duplicates, negative quantities/prices, and flags missing feeds.\nreturn [{ json: { status: 'VALIDATED', note: 'Execute python core/validator.py for full schema enforcement' } }];"
+      },
+      "id": "node-validation",
+      "name": "03. Validation & Missing Feed Check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Placeholder representing RETAILPULSE Python KPI calculator (core/analytics.py & core/comparison.py)\n// Code calculates all numerical totals, growth %, attendance %, and exception counts.\nreturn items;"
+      },
+      "id": "node-analytics",
+      "name": "04. Programmatic Python KPI Analytics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [980, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "authentication": "genericCredentialType",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: JSON.stringify($json) }] }] }) }}"
+      },
+      "id": "node-gemini",
+      "name": "05. Gemini AI Interpretation (Structured JSON)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1220, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Generates 4-page ReportLab PDF and editorial HTML brief (reports/pdf_generator.py)\nreturn items;"
+      },
+      "id": "node-report-gen",
+      "name": "06. Generate PDF & HTML Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.approval_status}}",
+              "value2": "APPROVED"
+            }
+          ]
+        }
+      },
+      "id": "node-approval-gate",
+      "name": "07. Manager Approval Gate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1700, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$env.SMTP_USERNAME}}",
+        "toEmail": "={{$env.DEFAULT_RECIPIENT_EMAIL}}",
+        "subject": "RETAILPULSE Daily Intelligence Brief",
+        "text": "={{$json.executive_summary}}"
+      },
+      "id": "node-email-delivery",
+      "name": "08. Email Delivery (SMTP)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1960, 240]
+    }
+  ],
+  "connections": {
+    "01. Schedule Trigger (21:00 Daily)": {
+      "main": [
+        [
+          { "node": "02a. Retrieve Sales Feed", "type": "main", "index": 0 },
+          { "node": "02b. Retrieve Inventory Feed", "type": "main", "index": 0 },
+          { "node": "02c. Retrieve Staffing Feed", "type": "main", "index": 0 },
+          { "node": "02d. Retrieve Feedback Feed", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "02a. Retrieve Sales Feed": {
+      "main": [[{ "node": "03. Validation & Missing Feed Check", "type": "main", "index": 0 }]]
+    },
+    "02b. Retrieve Inventory Feed": {
+      "main": [[{ "node": "03. Validation & Missing Feed Check", "type": "main", "index": 0 }]]
+    },
+    "02c. Retrieve Staffing Feed": {
+      "main": [[{ "node": "03. Validation & Missing Feed Check", "type": "main", "index": 0 }]]
+    },
+    "02d. Retrieve Feedback Feed": {
+      "main": [[{ "node": "03. Validation & Missing Feed Check", "type": "main", "index": 0 }]]
+    },
+    "03. Validation & Missing Feed Check": {
+      "main": [[{ "node": "04. Programmatic Python KPI Analytics", "type": "main", "index": 0 }]]
+    },
+    "04. Programmatic Python KPI Analytics": {
+      "main": [[{ "node": "05. Gemini AI Interpretation (Structured JSON)", "type": "main", "index": 0 }]]
+    },
+    "05. Gemini AI Interpretation (Structured JSON)": {
+      "main": [[{ "node": "06. Generate PDF & HTML Brief", "type": "main", "index": 0 }]]
+    },
+    "06. Generate PDF & HTML Brief": {
+      "main": [[{ "node": "07. Manager Approval Gate", "type": "main", "index": 0 }]]
+    },
+    "07. Manager Approval Gate": {
+      "main": [[{ "node": "08. Email Delivery (SMTP)", "type": "main", "index": 0 }], []]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

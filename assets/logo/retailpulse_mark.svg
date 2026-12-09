@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 48" width="240" height="48">
+  <rect x="0" y="0" width="48" height="48" fill="#111111"/>
+  <rect x="8" y="8" width="12" height="32" fill="#F3F1EB"/>
+  <rect x="24" y="8" width="16" height="14" fill="#B5121B"/>
+  <rect x="24" y="26" width="16" height="14" fill="#F3F1EB"/>
+  <text x="60" y="24" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" letter-spacing="2" fill="#111111">RETAILPULSE</text>
+  <text x="60" y="39" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="500" letter-spacing="1.5" fill="#686868">OPERATIONS INTELLIGENCE</text>
+</svg>

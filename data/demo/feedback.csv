@@ -1,0 +1,58 @@
+feedback_id,feedback_date,customer_rating,feedback_text,product_id,category,channel,is_synthetic_demo
+FB-1203-501,2026-12-03,5,Smooth pickup experience and friendly support team.,SKU-402,Personal Care,App,True
+FB-1203-502,2026-12-03,5,Product quality exceeded expectations; packaging was solid.,SKU-301,Home Appliances,Online,True
+FB-1203-503,2026-12-03,4,Smooth pickup experience and friendly support team.,SKU-402,Personal Care,App,True
+FB-1203-504,2026-12-03,4,Store display was well organized and pricing felt fair.,SKU-601,Lifestyle,In-Store,True
+FB-1203-505,2026-12-03,5,Quick UPI checkout and helpful staff at the counter.,SKU-102,Accessories,In-Store,True
+FB-1203-506,2026-12-03,4,Smooth pickup experience and friendly support team.,SKU-402,Personal Care,App,True
+FB-1203-507,2026-12-03,3,"Item works as described, nothing extraordinary.",SKU-201,Accessories,Online,True
+FB-1203-508,2026-12-03,4,Product quality exceeded expectations; packaging was solid.,SKU-301,Home Appliances,Online,True
+FB-1204-509,2026-12-04,5,Smooth pickup experience and friendly support team.,SKU-402,Personal Care,App,True
+FB-1204-510,2026-12-04,5,Store display was well organized and pricing felt fair.,SKU-601,Lifestyle,In-Store,True
+FB-1204-511,2026-12-04,4,Product quality exceeded expectations; packaging was solid.,SKU-301,Home Appliances,Online,True
+FB-1204-512,2026-12-04,4,Smooth pickup experience and friendly support team.,SKU-402,Personal Care,App,True
+FB-1204-513,2026-12-04,5,Product quality exceeded expectations; packaging was solid.,SKU-301,Home Appliances,Online,True
+FB-1204-514,2026-12-04,4,Product quality exceeded expectations; packaging was solid.,SKU-301,Home Appliances,Online,True
+FB-1204-515,2026-12-04,3,Decent product quality though billing queue took 10 minutes.,SKU-502,Grocery,In-Store,True
+FB-1204-516,2026-12-04,4,Quick UPI checkout and helpful staff at the counter.,SKU-102,Accessories,In-Store,True
+FB-1205-517,2026-12-05,5,Store display was well organized and pricing felt fair.,SKU-601,Lifestyle,In-Store,True
+FB-1205-518,2026-12-05,5,Quick UPI checkout and helpful staff at the counter.,SKU-102,Accessories,In-Store,True
+FB-1205-519,2026-12-05,4,Smooth pickup experience and friendly support team.,SKU-402,Personal Care,App,True
+FB-1205-520,2026-12-05,4,Store display was well organized and pricing felt fair.,SKU-601,Lifestyle,In-Store,True
+FB-1205-521,2026-12-05,5,Store display was well organized and pricing felt fair.,SKU-601,Lifestyle,In-Store,True
+FB-1205-522,2026-12-05,4,Smooth pickup experience and friendly support team.,SKU-402,Personal Care,App,True
+FB-1205-523,2026-12-05,3,"Item works as described, nothing extraordinary.",SKU-201,Accessories,Online,True
+FB-1205-524,2026-12-05,4,Quick UPI checkout and helpful staff at the counter.,SKU-102,Accessories,In-Store,True
+FB-1206-525,2026-12-06,5,Quick UPI checkout and helpful staff at the counter.,SKU-102,Accessories,In-Store,True
+FB-1206-526,2026-12-06,5,Product quality exceeded expectations; packaging was solid.,SKU-301,Home Appliances,Online,True
+FB-1206-527,2026-12-06,4,Store display was well organized and pricing felt fair.,SKU-601,Lifestyle,In-Store,True
+FB-1206-528,2026-12-06,4,Product quality exceeded expectations; packaging was solid.,SKU-301,Home Appliances,Online,True
+FB-1206-529,2026-12-06,5,Product quality exceeded expectations; packaging was solid.,SKU-301,Home Appliances,Online,True
+FB-1206-530,2026-12-06,4,Store display was well organized and pricing felt fair.,SKU-601,Lifestyle,In-Store,True
+FB-1206-531,2026-12-06,3,"Item works as described, nothing extraordinary.",SKU-201,Accessories,Online,True
+FB-1206-532,2026-12-06,4,Quick UPI checkout and helpful staff at the counter.,SKU-102,Accessories,In-Store,True
+FB-1207-533,2026-12-07,4,Product quality exceeded expectations; packaging was solid.,SKU-301,Home Appliances,Online,True
+FB-1207-534,2026-12-07,4,Product quality exceeded expectations; packaging was solid.,SKU-301,Home Appliances,Online,True
+FB-1207-535,2026-12-07,3,Decent product quality though billing queue took 10 minutes.,SKU-502,Grocery,In-Store,True
+FB-1207-536,2026-12-07,3,Decent product quality though billing queue took 10 minutes.,SKU-502,Grocery,In-Store,True
+FB-1207-537,2026-12-07,2,Delivery was delayed by 48 hours and support gave vague replies.,SKU-501,Grocery,Online,True
+FB-1207-538,2026-12-07,4,Store display was well organized and pricing felt fair.,SKU-601,Lifestyle,In-Store,True
+FB-1207-539,2026-12-07,5,Product quality exceeded expectations; packaging was solid.,SKU-301,Home Appliances,Online,True
+FB-1207-540,2026-12-07,3,Decent product quality though billing queue took 10 minutes.,SKU-502,Grocery,In-Store,True
+FB-1208-541,2026-12-08,4,Store display was well organized and pricing felt fair.,SKU-601,Lifestyle,In-Store,True
+FB-1208-542,2026-12-08,3,Decent product quality though billing queue took 10 minutes.,SKU-502,Grocery,In-Store,True
+FB-1208-543,2026-12-08,2,Order arrived two days late due to courier delivery delay.,SKU-101,Electronics,Online,True
+FB-1208-544,2026-12-08,2,Delivery delay ruined our weekend plans; tracking was not updated.,SKU-302,Home Appliances,Online,True
+FB-1208-545,2026-12-08,1,Wireless headphones were out of stock on the shelf again.,SKU-101,Electronics,In-Store,True
+FB-1208-546,2026-12-08,3,Decent product quality though billing queue took 10 minutes.,SKU-502,Grocery,In-Store,True
+FB-1208-547,2026-12-08,4,Quick UPI checkout and helpful staff at the counter.,SKU-102,Accessories,In-Store,True
+FB-1208-548,2026-12-08,2,Coffee beans out of stock and staff seemed overwhelmed at billing.,SKU-501,Grocery,In-Store,True
+FB-1209-549,2026-12-09,4,Quick UPI checkout and helpful staff at the counter.,SKU-102,Accessories,In-Store,True
+FB-1209-550,2026-12-09,2,Still waiting on express delivery; shipping delay without notice.,SKU-104,Electronics,App,True
+FB-1209-551,2026-12-09,1,Order arrived two days late due to courier delivery delay.,SKU-101,Electronics,Online,True
+FB-1209-552,2026-12-09,2,Delivery was delayed by 48 hours and support gave vague replies.,SKU-501,Grocery,Online,True
+FB-1209-553,2026-12-09,1,Price felt slightly steep compared to last month.,SKU-401,Personal Care,App,True
+FB-1209-554,2026-12-09,3,"Item works as described, nothing extraordinary.",SKU-201,Accessories,Online,True
+FB-1209-555,2026-12-09,2,Price felt slightly steep compared to last month.,SKU-401,Personal Care,App,True
+FB-1209-556,2026-12-09,4,Smooth pickup experience and friendly support team.,SKU-402,Personal Care,App,True
+FB-1209-9999,2026-12-09,9,Corrupted rating score test row.,SKU-101,Electronics,Online,True

@@ -1,0 +1,24 @@
+product_id,product_name,category,available_stock,reorder_level,maximum_stock,unit_cost,last_updated,currency,is_synthetic_demo
+SKU-101,Wireless Noise-Cancelling Headphones,Electronics,0,15,60,2850.0,2026-12-09 18:00:00,INR,True
+SKU-102,4K USB-C Hub Adapter,Electronics,5,12,50,1180.0,2026-12-09 18:03:00,INR,True
+SKU-103,Smart LED Desk Lamp,Electronics,33,10,45,920.0,2026-12-09 18:06:00,INR,True
+SKU-104,Portable SSD 1TB,Electronics,22,10,40,4650.0,2026-12-09 18:09:00,INR,True
+SKU-201,Braided USB-C Cable 2m,Accessories,96,25,120,160.0,2026-12-09 18:12:00,INR,True
+SKU-202,MagSafe Leather Wallet,Accessories,27,15,60,610.0,2026-12-09 18:15:00,INR,True
+SKU-203,Laptop Neoprene Sleeve 14in,Accessories,29,12,55,480.0,2026-12-09 18:18:00,INR,True
+SKU-204,Aluminum Phone Stand,Accessories,68,18,70,340.0,2026-12-09 18:21:00,INR,True
+SKU-301,Espresso Pod Brewer,Home Appliances,3,8,30,7400.0,2026-12-09 18:24:00,INR,True
+SKU-302,HEPA Compact Air Purifier,Home Appliances,19,10,35,5100.0,2026-12-09 18:27:00,INR,True
+SKU-303,Electric Kettle 1.7L,Home Appliances,32,12,45,680.0,2026-12-09 18:30:00,INR,True
+SKU-304,Handheld Garment Steamer,Home Appliances,28,10,40,1080.0,2026-12-09 18:33:00,INR,True
+SKU-401,Botanical Facial Cleanser,Personal Care,67,20,80,230.0,2026-12-09 18:36:00,INR,True
+SKU-402,Sonic Electric Toothbrush,Personal Care,7,12,45,1420.0,2026-12-09 18:39:00,INR,True
+SKU-403,Mineral Sunscreen SPF 50,Personal Care,52,18,75,210.0,2026-12-09 18:42:00,INR,True
+SKU-501,Single-Origin Arabica Beans 500g,Grocery,0,25,100,310.0,2026-12-09 18:45:00,INR,True
+SKU-502,Organic Matcha Ceremonial Tin,Grocery,29,15,60,540.0,2026-12-09 18:48:00,INR,True
+SKU-503,Cold-Pressed Olive Oil 750ml,Grocery,54,18,70,475.0,2026-12-09 18:51:00,INR,True
+SKU-504,Artisan Almond Granola,Grocery,61,22,90,195.0,2026-12-09 18:54:00,INR,True
+SKU-601,Insulated Steel Flask 1L,Lifestyle,10,15,65,540.0,2026-12-09 18:02:00,INR,True
+SKU-602,Canvas Everyday Tote Bag,Lifestyle,51,14,60,390.0,2026-12-09 18:05:00,INR,True
+SKU-603,Cork Yoga Mat 6mm,Lifestyle,16,10,40,1150.0,2026-12-09 18:08:00,INR,True
+SKU-999,Corrupted Test Sensor Item,Electronics,-4,5,20,450.0,2026-12-09 18:00:00,INR,True

@@ -1,0 +1,113 @@
+employee_id,employee_name,department,shift,scheduled_date,attendance_status,check_in,check_out,hours_worked,is_synthetic_demo
+EMP-01,Aarav Mehta,Sales Floor,Morning,2026-12-03,Present,08:55,17:05,8.0,True
+EMP-02,Priya Nair,Sales Floor,Morning,2026-12-03,Present,08:55,17:05,8.0,True
+EMP-03,Rohan Kulkarni,Checkout,Morning,2026-12-03,Present,08:55,17:05,8.0,True
+EMP-04,Sneha Iyer,Inventory,Morning,2026-12-03,Present,08:55,17:05,8.0,True
+EMP-05,Vikram Joshi,Customer Desk,Morning,2026-12-03,Present,08:55,17:05,8.0,True
+EMP-06,Ananya Deshmukh,Sales Floor,Afternoon,2026-12-03,Present,12:55,21:00,8.0,True
+EMP-07,Kabir Sharma,Sales Floor,Afternoon,2026-12-03,Present,12:55,21:00,8.0,True
+EMP-08,Meera Krishnan,Checkout,Afternoon,2026-12-03,Present,12:55,21:00,8.0,True
+EMP-09,Siddharth Rao,Inventory,Afternoon,2026-12-03,Present,12:55,21:00,8.0,True
+EMP-10,Divya Menon,Customer Desk,Afternoon,2026-12-03,Present,12:55,21:00,8.0,True
+EMP-11,Karan Malhotra,Sales Floor,Evening,2026-12-03,Present,15:55,23:55,8.0,True
+EMP-12,Neha Bansal,Checkout,Evening,2026-12-03,Present,15:55,23:55,8.0,True
+EMP-13,Arjun Verma,Checkout,Evening,2026-12-03,Present,15:55,23:55,8.0,True
+EMP-14,Pooja Kapoor,Inventory,Evening,2026-12-03,Present,15:55,23:55,8.0,True
+EMP-15,Rahul Sengupta,Customer Desk,Evening,2026-12-03,Present,15:55,23:55,8.0,True
+EMP-16,Tara Chatterjee,Sales Floor,Evening,2026-12-03,Present,15:55,23:55,8.0,True
+EMP-01,Aarav Mehta,Sales Floor,Morning,2026-12-04,Present,08:55,17:05,8.0,True
+EMP-02,Priya Nair,Sales Floor,Morning,2026-12-04,Present,08:55,17:05,8.0,True
+EMP-03,Rohan Kulkarni,Checkout,Morning,2026-12-04,Present,08:55,17:05,8.0,True
+EMP-04,Sneha Iyer,Inventory,Morning,2026-12-04,Present,08:55,17:05,8.0,True
+EMP-05,Vikram Joshi,Customer Desk,Morning,2026-12-04,Present,08:55,17:05,8.0,True
+EMP-06,Ananya Deshmukh,Sales Floor,Afternoon,2026-12-04,Present,12:55,21:00,8.0,True
+EMP-07,Kabir Sharma,Sales Floor,Afternoon,2026-12-04,Present,12:55,21:00,8.0,True
+EMP-08,Meera Krishnan,Checkout,Afternoon,2026-12-04,Present,12:55,21:00,8.0,True
+EMP-09,Siddharth Rao,Inventory,Afternoon,2026-12-04,Present,12:55,21:00,8.0,True
+EMP-10,Divya Menon,Customer Desk,Afternoon,2026-12-04,Present,12:55,21:00,8.0,True
+EMP-11,Karan Malhotra,Sales Floor,Evening,2026-12-04,Present,15:55,23:55,8.0,True
+EMP-12,Neha Bansal,Checkout,Evening,2026-12-04,Present,15:55,23:55,8.0,True
+EMP-13,Arjun Verma,Checkout,Evening,2026-12-04,Present,15:55,23:55,8.0,True
+EMP-14,Pooja Kapoor,Inventory,Evening,2026-12-04,Present,15:55,23:55,8.0,True
+EMP-15,Rahul Sengupta,Customer Desk,Evening,2026-12-04,Present,15:55,23:55,8.0,True
+EMP-16,Tara Chatterjee,Sales Floor,Evening,2026-12-04,Present,15:55,23:55,8.0,True
+EMP-01,Aarav Mehta,Sales Floor,Morning,2026-12-05,Present,08:55,17:05,8.0,True
+EMP-02,Priya Nair,Sales Floor,Morning,2026-12-05,Present,08:55,17:05,8.0,True
+EMP-03,Rohan Kulkarni,Checkout,Morning,2026-12-05,Present,08:55,17:05,8.0,True
+EMP-04,Sneha Iyer,Inventory,Morning,2026-12-05,Present,08:55,17:05,8.0,True
+EMP-05,Vikram Joshi,Customer Desk,Morning,2026-12-05,Present,08:55,17:05,8.0,True
+EMP-06,Ananya Deshmukh,Sales Floor,Afternoon,2026-12-05,Present,12:55,21:00,8.0,True
+EMP-07,Kabir Sharma,Sales Floor,Afternoon,2026-12-05,Present,12:55,21:00,8.0,True
+EMP-08,Meera Krishnan,Checkout,Afternoon,2026-12-05,Present,12:55,21:00,8.0,True
+EMP-09,Siddharth Rao,Inventory,Afternoon,2026-12-05,Present,12:55,21:00,8.0,True
+EMP-10,Divya Menon,Customer Desk,Afternoon,2026-12-05,Present,12:55,21:00,8.0,True
+EMP-11,Karan Malhotra,Sales Floor,Evening,2026-12-05,Present,15:55,23:55,8.0,True
+EMP-12,Neha Bansal,Checkout,Evening,2026-12-05,Absent,,,0.0,True
+EMP-13,Arjun Verma,Checkout,Evening,2026-12-05,Present,15:55,23:55,8.0,True
+EMP-14,Pooja Kapoor,Inventory,Evening,2026-12-05,Present,15:55,23:55,8.0,True
+EMP-15,Rahul Sengupta,Customer Desk,Evening,2026-12-05,Present,15:55,23:55,8.0,True
+EMP-16,Tara Chatterjee,Sales Floor,Evening,2026-12-05,Present,15:55,23:55,8.0,True
+EMP-01,Aarav Mehta,Sales Floor,Morning,2026-12-06,Present,08:55,17:05,8.0,True
+EMP-02,Priya Nair,Sales Floor,Morning,2026-12-06,Present,08:55,17:05,8.0,True
+EMP-03,Rohan Kulkarni,Checkout,Morning,2026-12-06,Present,08:55,17:05,8.0,True
+EMP-04,Sneha Iyer,Inventory,Morning,2026-12-06,Present,08:55,17:05,8.0,True
+EMP-05,Vikram Joshi,Customer Desk,Morning,2026-12-06,Present,08:55,17:05,8.0,True
+EMP-06,Ananya Deshmukh,Sales Floor,Afternoon,2026-12-06,Present,12:55,21:00,8.0,True
+EMP-07,Kabir Sharma,Sales Floor,Afternoon,2026-12-06,Present,12:55,21:00,8.0,True
+EMP-08,Meera Krishnan,Checkout,Afternoon,2026-12-06,Present,12:55,21:00,8.0,True
+EMP-09,Siddharth Rao,Inventory,Afternoon,2026-12-06,Present,12:55,21:00,8.0,True
+EMP-10,Divya Menon,Customer Desk,Afternoon,2026-12-06,Present,12:55,21:00,8.0,True
+EMP-11,Karan Malhotra,Sales Floor,Evening,2026-12-06,Present,15:55,23:55,8.0,True
+EMP-12,Neha Bansal,Checkout,Evening,2026-12-06,Present,15:55,23:55,8.0,True
+EMP-13,Arjun Verma,Checkout,Evening,2026-12-06,Present,15:55,23:55,8.0,True
+EMP-14,Pooja Kapoor,Inventory,Evening,2026-12-06,Present,15:55,23:55,8.0,True
+EMP-15,Rahul Sengupta,Customer Desk,Evening,2026-12-06,Present,15:55,23:55,8.0,True
+EMP-16,Tara Chatterjee,Sales Floor,Evening,2026-12-06,Present,15:55,23:55,8.0,True
+EMP-01,Aarav Mehta,Sales Floor,Morning,2026-12-07,Present,08:55,17:05,8.0,True
+EMP-02,Priya Nair,Sales Floor,Morning,2026-12-07,Present,08:55,17:05,8.0,True
+EMP-03,Rohan Kulkarni,Checkout,Morning,2026-12-07,Present,08:55,17:05,8.0,True
+EMP-04,Sneha Iyer,Inventory,Morning,2026-12-07,Present,08:55,17:05,8.0,True
+EMP-05,Vikram Joshi,Customer Desk,Morning,2026-12-07,Present,08:55,17:05,8.0,True
+EMP-06,Ananya Deshmukh,Sales Floor,Afternoon,2026-12-07,Present,12:55,21:00,8.0,True
+EMP-07,Kabir Sharma,Sales Floor,Afternoon,2026-12-07,Present,12:55,21:00,8.0,True
+EMP-08,Meera Krishnan,Checkout,Afternoon,2026-12-07,Present,12:55,21:00,8.0,True
+EMP-09,Siddharth Rao,Inventory,Afternoon,2026-12-07,Present,12:55,21:00,8.0,True
+EMP-10,Divya Menon,Customer Desk,Afternoon,2026-12-07,Present,12:55,21:00,8.0,True
+EMP-11,Karan Malhotra,Sales Floor,Evening,2026-12-07,Present,15:55,23:55,8.0,True
+EMP-12,Neha Bansal,Checkout,Evening,2026-12-07,Absent,,,0.0,True
+EMP-13,Arjun Verma,Checkout,Evening,2026-12-07,Present,15:55,23:55,8.0,True
+EMP-14,Pooja Kapoor,Inventory,Evening,2026-12-07,Present,15:55,23:55,8.0,True
+EMP-15,Rahul Sengupta,Customer Desk,Evening,2026-12-07,Present,15:55,23:55,8.0,True
+EMP-16,Tara Chatterjee,Sales Floor,Evening,2026-12-07,Present,15:55,23:55,8.0,True
+EMP-01,Aarav Mehta,Sales Floor,Morning,2026-12-08,Present,08:55,17:05,8.0,True
+EMP-02,Priya Nair,Sales Floor,Morning,2026-12-08,Present,08:55,17:05,8.0,True
+EMP-03,Rohan Kulkarni,Checkout,Morning,2026-12-08,Present,08:55,17:05,8.0,True
+EMP-04,Sneha Iyer,Inventory,Morning,2026-12-08,Absent,,,0.0,True
+EMP-05,Vikram Joshi,Customer Desk,Morning,2026-12-08,Present,08:55,17:05,8.0,True
+EMP-06,Ananya Deshmukh,Sales Floor,Afternoon,2026-12-08,Present,12:55,21:00,8.0,True
+EMP-07,Kabir Sharma,Sales Floor,Afternoon,2026-12-08,Present,12:55,21:00,8.0,True
+EMP-08,Meera Krishnan,Checkout,Afternoon,2026-12-08,Present,12:55,21:00,8.0,True
+EMP-09,Siddharth Rao,Inventory,Afternoon,2026-12-08,Present,12:55,21:00,8.0,True
+EMP-10,Divya Menon,Customer Desk,Afternoon,2026-12-08,Present,12:55,21:00,8.0,True
+EMP-11,Karan Malhotra,Sales Floor,Evening,2026-12-08,Present,15:55,23:55,8.0,True
+EMP-12,Neha Bansal,Checkout,Evening,2026-12-08,Present,15:55,23:55,8.0,True
+EMP-13,Arjun Verma,Checkout,Evening,2026-12-08,Present,15:55,23:55,8.0,True
+EMP-14,Pooja Kapoor,Inventory,Evening,2026-12-08,Present,15:55,23:55,8.0,True
+EMP-15,Rahul Sengupta,Customer Desk,Evening,2026-12-08,Present,15:55,23:55,8.0,True
+EMP-16,Tara Chatterjee,Sales Floor,Evening,2026-12-08,Present,15:55,23:55,8.0,True
+EMP-01,Aarav Mehta,Sales Floor,Morning,2026-12-09,Present,08:55,17:05,8.0,True
+EMP-02,Priya Nair,Sales Floor,Morning,2026-12-09,Present,08:55,17:05,8.0,True
+EMP-03,Rohan Kulkarni,Checkout,Morning,2026-12-09,Present,08:55,17:05,8.0,True
+EMP-04,Sneha Iyer,Inventory,Morning,2026-12-09,Present,08:55,17:05,8.0,True
+EMP-05,Vikram Joshi,Customer Desk,Morning,2026-12-09,Present,08:55,17:05,8.0,True
+EMP-06,Ananya Deshmukh,Sales Floor,Afternoon,2026-12-09,Present,12:55,21:00,8.0,True
+EMP-07,Kabir Sharma,Sales Floor,Afternoon,2026-12-09,Present,12:55,21:00,8.0,True
+EMP-08,Meera Krishnan,Checkout,Afternoon,2026-12-09,Absent,,,0.0,True
+EMP-09,Siddharth Rao,Inventory,Afternoon,2026-12-09,Present,12:55,21:00,8.0,True
+EMP-10,Divya Menon,Customer Desk,Afternoon,2026-12-09,Present,12:55,21:00,8.0,True
+EMP-11,Karan Malhotra,Sales Floor,Evening,2026-12-09,Present,15:55,23:55,8.0,True
+EMP-12,Neha Bansal,Checkout,Evening,2026-12-09,Present,15:55,23:55,8.0,True
+EMP-13,Arjun Verma,Checkout,Evening,2026-12-09,Present,15:55,23:55,8.0,True
+EMP-14,Pooja Kapoor,Inventory,Evening,2026-12-09,Absent,,,0.0,True
+EMP-15,Rahul Sengupta,Customer Desk,Evening,2026-12-09,Present,15:55,23:55,8.0,True
+EMP-16,Tara Chatterjee,Sales Floor,Evening,2026-12-09,Unknown,,,0.0,True
