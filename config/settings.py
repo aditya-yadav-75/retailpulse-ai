@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import urlparse
 
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
@@ -174,7 +176,11 @@ def load_settings() -> AppSettings:
             raw = json.loads(RUNTIME_SETTINGS_PATH.read_text(encoding="utf-8"))
             merged = base.model_dump()
             # Never allow runtime JSON to override production security flags
-            protected = {"app_env", "auth_required", "app_version"} if app_env == "production" else {"app_version"}
+            protected = (
+                {"app_env", "auth_required", "offline_demo_mode", "app_version"}
+                if app_env == "production"
+                else {"app_version"}
+            )
             merged.update(
                 {k: v for k, v in raw.items() if k in merged and k not in protected and v is not None}
             )
@@ -223,19 +229,72 @@ def get_admin_bootstrap_config() -> Tuple[str, str]:
     return username, password
 
 
-def validate_production_startup(settings: AppSettings) -> Tuple[bool, List[str]]:
-    """Validate required production configuration without falling back insecurely."""
-    if not settings.is_production:
+def _redact_connection_error(message: str) -> str:
+    """Scrub credentials or DSN userinfo from database connection errors."""
+    scrubbed = re.sub(r"://[^/\s@]+@", "://[REDACTED]@", str(message))
+    return re.sub(r"password=[^\s&'\"]+", "password=[REDACTED]", scrubbed, flags=re.IGNORECASE)
+
+
+def validate_production_startup(
+    settings: Optional[AppSettings] = None,
+    check_db_connectivity: bool = True,
+    verify_admin_bootstrap: bool = True,
+) -> Tuple[bool, List[str]]:
+    """Fail-closed validation of production config, PostgreSQL, and admin provisioning.
+
+    Runs strictly before any database initialization or SQLite fallback.
+    """
+    cfg = settings or load_settings()
+    if not cfg.is_production:
         return True, []
+
     issues: List[str] = []
+    if not cfg.auth_required:
+        issues.append("Production mode requires `AUTH_REQUIRED=true`.")
+
     db_url = get_database_url()
+    valid_dsn = False
     if not db_url or not db_url.startswith(("postgres://", "postgresql://")):
         issues.append(
             "Production mode (`APP_ENV=production`) requires a PostgreSQL `DATABASE_URL` "
             "(ephemeral SQLite is not permitted for production persistence)."
         )
-    if not settings.auth_required:
-        issues.append("Production mode requires `AUTH_REQUIRED=true`.")
+    else:
+        parsed = urlparse(db_url)
+        if not parsed.hostname:
+            issues.append(
+                "Invalid PostgreSQL `DATABASE_URL` format: hostname is missing."
+            )
+        else:
+            valid_dsn = True
+
+    if valid_dsn and check_db_connectivity:
+        try:
+            import psycopg
+
+            with psycopg.connect(db_url, connect_timeout=5) as conn:
+                conn.execute("SELECT 1")
+                if verify_admin_bootstrap:
+                    reg = conn.execute("SELECT to_regclass('public.users')").fetchone()
+                    has_active_admin = False
+                    if reg and reg[0] is not None:
+                        adm_row = conn.execute(
+                            "SELECT COUNT(*) FROM users WHERE role = 'Admin' AND is_active = 1"
+                        ).fetchone()
+                        has_active_admin = bool(adm_row and int(adm_row[0]) > 0)
+                    if not has_active_admin:
+                        _adm_user, adm_pw = get_admin_bootstrap_config()
+                        if not adm_pw or len(adm_pw) < 8:
+                            issues.append(
+                                "Production mode requires either an existing active Admin account or "
+                                "`ADMIN_INITIAL_PASSWORD` (>= 8 chars) configured for initial provisioning."
+                            )
+        except Exception as exc:
+            issues.append(
+                f"Production PostgreSQL connection check failed ({type(exc).__name__}): "
+                f"{_redact_connection_error(str(exc))}"
+            )
+
     return len(issues) == 0, issues
 
 

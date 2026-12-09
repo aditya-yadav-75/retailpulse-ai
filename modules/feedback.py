@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
+from typing import Any, Dict, Optional
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 from ai.ai_analyzer import classify_feedback_with_gemini
-from config.settings import get_gemini_api_key
+from config.settings import AppSettings, get_gemini_api_key
 from core.analytics import build_analytics_bundle
+from core.auth import require_permission
 from core.database import get_latest_valid_kpi_before
 from core.models import AnalyticsBundle
 from core.security import escape_html
-from modules.state_helpers import get_active_theme
+from modules.state_helpers import check_user_permission, get_active_theme, get_current_user
 from modules.styles import (
     apply_brutalist_plotly_layout,
     get_palette,
@@ -21,6 +24,43 @@ from modules.styles import (
     render_section_header,
     render_table,
 )
+
+
+def execute_ai_feedback_classification(
+    actor_user: Optional[Dict[str, Any]],
+    bundle: AnalyticsBundle,
+    vals: Dict[str, Any],
+    cfg: AppSettings,
+    api_key: str,
+    period_start_date: Optional[str] = None,
+    expected_shift_minimums: Optional[Dict[str, int]] = None,
+) -> Optional[AnalyticsBundle]:
+    """RBAC-enforced execution helper for live Gemini customer feedback classification."""
+    require_permission(actor_user, "generate_reports")
+    fb_val = vals.get("feedback")
+    if not fb_val or fb_val.accepted_df.empty:
+        return None
+    day_fb = fb_val.accepted_df[fb_val.accepted_df["feedback_date_parsed"] == bundle.reporting_date]
+    ai_map = classify_feedback_with_gemini(
+        day_fb,
+        api_key,
+        cfg.gemini_model,
+        cfg.offline_demo_mode,
+        timeout_seconds=cfg.gemini_timeout_seconds,
+        actor_user=actor_user,
+    )
+    if not ai_map:
+        return None
+    prev = get_latest_valid_kpi_before(bundle.reporting_date)
+    return build_analytics_bundle(
+        vals,
+        bundle.reporting_date,
+        currency=cfg.currency,
+        period_start_date=period_start_date,
+        previous_snapshot=prev,
+        expected_shift_minimums=expected_shift_minimums,
+        ai_feedback_classifications=ai_map,
+    )
 
 
 def render_feedback() -> None:
@@ -58,33 +98,30 @@ def render_feedback() -> None:
     )
 
     api_key = get_gemini_api_key(st.session_state.get("api_key_override", ""))
-    if not cfg.offline_demo_mode and api_key:
+    can_classify_ai = check_user_permission("generate_reports")
+    user = get_current_user()
+    if not can_classify_ai:
+        st.info("Read-only Analyst view: Manager or Admin role is required to invoke live Gemini sentiment classification.")
+    elif not cfg.offline_demo_mode and api_key:
         if st.button("RUN GEMINI SENTIMENT & THEME CLASSIFICATION"):
-            fb_val = vals.get("feedback")
-            if fb_val and not fb_val.accepted_df.empty:
-                day_fb = fb_val.accepted_df[fb_val.accepted_df["feedback_date_parsed"] == bundle.reporting_date]
+            try:
                 with st.spinner("Classifying feedback with Gemini (untrusted-data isolation active)..."):
-                    ai_map = classify_feedback_with_gemini(
-                        day_fb,
-                        api_key,
-                        cfg.gemini_model,
-                        cfg.offline_demo_mode,
-                        timeout_seconds=cfg.gemini_timeout_seconds,
-                    )
-                if ai_map:
-                    prev = get_latest_valid_kpi_before(bundle.reporting_date)
-                    st.session_state["analytics_bundle"] = build_analytics_bundle(
-                        vals,
-                        bundle.reporting_date,
-                        currency=cfg.currency,
+                    updated_bundle = execute_ai_feedback_classification(
+                        actor_user=user,
+                        bundle=bundle,
+                        vals=vals,
+                        cfg=cfg,
+                        api_key=api_key,
                         period_start_date=st.session_state.get("period_start_date"),
-                        previous_snapshot=prev,
                         expected_shift_minimums=st.session_state.get("expected_shift_minimums") or None,
-                        ai_feedback_classifications=ai_map,
                     )
+                if updated_bundle:
+                    st.session_state["analytics_bundle"] = updated_bundle
                     st.rerun()
                 else:
                     st.warning("Gemini sentiment classification returned no result; retained deterministic baseline.")
+            except PermissionError as exc:
+                st.error(str(exc))
 
     c1, c2 = st.columns(2)
     with c1:

@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
-from config.settings import DATABASE_PATH, get_database_url
+from config.settings import DATABASE_PATH, get_config_value, get_database_url
 
 
 def is_postgres_url(db_url: str) -> bool:
@@ -74,6 +74,11 @@ def get_db_session(
         finally:
             conn.close()
     else:
+        if get_config_value("APP_ENV", "local").strip().lower() == "production":
+            raise RuntimeError(
+                "SQLite fallback is strictly forbidden in production (`APP_ENV=production`). "
+                "Configure a reachable PostgreSQL `DATABASE_URL`."
+            )
         db_path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(str(db_path), timeout=15.0)
         conn.row_factory = sqlite3.Row

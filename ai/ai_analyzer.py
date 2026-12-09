@@ -596,8 +596,13 @@ def classify_feedback_with_gemini(
     model_name: str = "gemini-2.5-flash",
     offline_demo_mode: bool = True,
     timeout_seconds: int = 30,
+    actor_user: Optional[Dict[str, Any]] = None,
 ) -> Optional[Dict[str, Dict[str, Any]]]:
     """Optional Gemini sentiment & theme classifier for customer feedback."""
+    if actor_user is not None:
+        from core.auth import require_permission
+
+        require_permission(actor_user, "generate_reports")
     if offline_demo_mode or not api_key or not api_key.strip() or feedback_df.empty:
         return None
 

@@ -128,7 +128,7 @@ def bootstrap_initial_admin(
         return True, "User accounts initialized."
 
     admin_user, admin_pw = get_admin_bootstrap_config()
-    if not admin_pw:
+    if not admin_pw or len(admin_pw) < 8:
         return (
             False,
             "No user accounts exist yet. Configure `ADMIN_INITIAL_PASSWORD` (>= 8 chars) "

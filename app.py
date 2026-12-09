@@ -19,7 +19,7 @@ from core.auth import (
     has_permission,
 )
 from core.scheduler import get_scheduler_manager
-from core.security import escape_html
+from core.security import escape_html, redact_secrets
 from modules.automation import render_automation
 from modules.daily_brief import render_daily_brief
 from modules.dashboard import render_overview
@@ -29,6 +29,7 @@ from modules.inventory import render_inventory
 from modules.sales import render_sales
 from modules.settings import render_settings
 from modules.state_helpers import (
+    ensure_app_settings,
     get_active_theme,
     get_current_user,
     init_session_state,
@@ -44,14 +45,11 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-init_session_state()
-get_scheduler_manager()
-
-cfg = st.session_state["app_settings"]
+# 1. Resolve settings & Production Fail-Closed Startup Gate BEFORE any DB init
+cfg = ensure_app_settings()
 active_theme = get_active_theme()
 inject_brutalist_css(theme=active_theme)
 
-# 1. Production Startup Validation Gate
 prod_ok, prod_issues = validate_production_startup(cfg)
 if not prod_ok:
     render_masthead(
@@ -60,7 +58,19 @@ if not prod_ok:
         [f"ENVIRONMENT: {cfg.app_env.upper()}"],
     )
     for issue in prod_issues:
-        st.error(issue)
+        st.error(redact_secrets(issue))
+    st.stop()
+
+try:
+    init_session_state()
+    get_scheduler_manager()
+except Exception as exc:
+    render_masthead(
+        "RETAILPULSE // STARTUP BLOCKED",
+        "DATABASE INITIALIZATION FAILED",
+        [f"ENVIRONMENT: {cfg.app_env.upper()}"],
+    )
+    st.error(redact_secrets(f"Application initialization blocked ({type(exc).__name__}): {exc}"))
     st.stop()
 
 # 2. Authentication & Initial Admin Provisioning Gate

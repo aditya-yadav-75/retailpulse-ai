@@ -76,8 +76,8 @@
     },
     {
       "parameters": {
-        "mode": "combine",
-        "combineBy": "combineAll"
+        "mode": "append",
+        "numberInputs": 4
       },
       "id": "rp-06-merge",
       "name": "06. Aggregate 4 Feeds",
@@ -238,9 +238,9 @@
       ]
     },
     "02. Retrieve Sales Feed": { "main": [[{ "node": "06. Aggregate 4 Feeds", "type": "main", "index": 0 }]] },
-    "03. Retrieve Inventory Feed": { "main": [[{ "node": "06. Aggregate 4 Feeds", "type": "main", "index": 0 }]] },
-    "04. Retrieve Staffing Feed": { "main": [[{ "node": "06. Aggregate 4 Feeds", "type": "main", "index": 0 }]] },
-    "05. Retrieve Feedback Feed": { "main": [[{ "node": "06. Aggregate 4 Feeds", "type": "main", "index": 0 }]] },
+    "03. Retrieve Inventory Feed": { "main": [[{ "node": "06. Aggregate 4 Feeds", "type": "main", "index": 1 }]] },
+    "04. Retrieve Staffing Feed": { "main": [[{ "node": "06. Aggregate 4 Feeds", "type": "main", "index": 2 }]] },
+    "05. Retrieve Feedback Feed": { "main": [[{ "node": "06. Aggregate 4 Feeds", "type": "main", "index": 3 }]] },
     "06. Aggregate 4 Feeds": { "main": [[{ "node": "07-09. Schema Validation, Dedupe & Quality Score", "type": "main", "index": 0 }]] },
     "07-09. Schema Validation, Dedupe & Quality Score": { "main": [[{ "node": "10. Calculate Python-Parity KPIs", "type": "main", "index": 0 }]] },
     "10. Calculate Python-Parity KPIs": { "main": [[{ "node": "11. Gemini AI Narrative", "type": "main", "index": 0 }]] },

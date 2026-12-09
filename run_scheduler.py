@@ -9,17 +9,30 @@ from __future__ import annotations
 
 import signal
 import sys
+from typing import List, Tuple
 from zoneinfo import ZoneInfo
 
 from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.triggers.cron import CronTrigger
 
-from config.settings import load_settings
+from config.settings import AppSettings, load_settings, validate_production_startup
 from core.scheduler import execute_daily_workflow
 
 
+def validate_worker_startup(settings: AppSettings | None = None) -> Tuple[bool, AppSettings, List[str]]:
+    """Fail-closed worker validation before starting APScheduler."""
+    cfg = settings or load_settings()
+    ok, issues = validate_production_startup(cfg)
+    return ok, cfg, issues
+
+
 def main() -> None:
-    cfg = load_settings()
+    ok, cfg, issues = validate_worker_startup()
+    if not ok:
+        for issue in issues:
+            print(f"[RETAILPULSE WORKER] STARTUP BLOCKED: {issue}", file=sys.stderr)
+        sys.exit(1)
+
     hour = cfg.scheduler_hour
     minute = cfg.scheduler_minute
     try:

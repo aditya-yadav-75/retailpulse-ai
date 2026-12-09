@@ -27,15 +27,21 @@ from core.validator import (
 )
 
 
-def init_session_state() -> None:
-    """Initialize required session keys on first page load."""
-    init_db()
-    bootstrap_initial_admin()
+def ensure_app_settings() -> AppSettings:
+    """Initialize settings and theme in session state without touching the database."""
     if "app_settings" not in st.session_state:
         st.session_state["app_settings"] = load_settings()
+    cfg: AppSettings = st.session_state["app_settings"]
     if "theme" not in st.session_state:
-        cfg: AppSettings = st.session_state["app_settings"]
         st.session_state["theme"] = "dark" if str(cfg.theme).lower() == "dark" else "light"
+    return cfg
+
+
+def init_session_state() -> None:
+    """Initialize required session keys on first page load (post startup-validation)."""
+    ensure_app_settings()
+    init_db()
+    bootstrap_initial_admin()
     if "auth_user" not in st.session_state:
         st.session_state["auth_user"] = None
     else:
