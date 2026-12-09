@@ -15,7 +15,10 @@ import pandas as pd
 from pydantic import BaseModel, Field
 
 from ai.gemini_client import GeminiClient, GeminiClientError
-from ai.response_validator import GeminiBriefPayload, validate_ai_json_response
+from ai.response_validator import (
+    GeminiBriefDeveloperSchema,
+    validate_ai_json_response,
+)
 from config.settings import load_system_prompt
 from core.audit import record_audit_event
 from core.formatting import format_currency, get_currency_symbol
@@ -512,7 +515,7 @@ def generate_daily_brief(
         raw_text = client.generate_structured_json(
             system_prompt=system_prompt,
             user_payload_json=user_prompt,
-            response_schema=GeminiBriefPayload,
+            response_schema=GeminiBriefDeveloperSchema,
         )
         brief, val_errors = validate_ai_json_response(
             raw_json_text=raw_text,
@@ -539,7 +542,7 @@ def generate_daily_brief(
         raw_retry = client.generate_structured_json(
             system_prompt=system_prompt,
             user_payload_json=retry_prompt,
-            response_schema=GeminiBriefPayload,
+            response_schema=GeminiBriefDeveloperSchema,
         )
         brief_retry, retry_errors = validate_ai_json_response(
             raw_json_text=raw_retry,
@@ -576,15 +579,16 @@ def generate_daily_brief(
             component="ai_analyzer",
             status="ERROR",
             message=str(exc),
-            details={"model": model_name},
+            details={"model": model_name, "error_type": exc.error_type, "status_code": exc.status_code},
         )
         fallback = generate_offline_demo_brief(bundle)
         fallback.mode = "fallback_error"
         fallback.model_used = model_name
         fallback.validation_passed = False
-        fallback.validation_errors = [str(exc)]
+        fallback.validation_errors = [f"{exc.error_type}: {exc}"]
         fallback.executive_summary = (
-            f"[GEMINI API UNAVAILABLE: {exc}] Displaying deterministic verified summary instead. "
+            f"[GEMINI API UNAVAILABLE ({exc.error_type.upper()}): {exc}] "
+            "Displaying deterministic verified summary instead. "
             + fallback.executive_summary
         )
         return fallback

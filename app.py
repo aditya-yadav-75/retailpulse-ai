@@ -180,6 +180,15 @@ with st.sidebar:
     )
 
     bundle = st.session_state.get("analytics_bundle")
+    active_brief = st.session_state.get("ai_brief")
+    if cfg.offline_demo_mode:
+        ai_mode_label = "OFFLINE DEMO"
+    elif active_brief and active_brief.mode == "fallback_error":
+        ai_mode_label = f"FALLBACK ERROR ({escape_html(cfg.gemini_model)})"
+    elif active_brief and active_brief.mode == "gemini_live":
+        ai_mode_label = f"GEMINI LIVE ({escape_html(cfg.gemini_model)})"
+    else:
+        ai_mode_label = escape_html(cfg.gemini_model)
     st.markdown("---")
     st.markdown(
         f"<div class='rp-mono' style='font-size:10.5px;line-height:1.7;'>"
@@ -187,7 +196,7 @@ with st.sidebar:
         f"DATE: {escape_html(st.session_state['reporting_date'])}<br>"
         f"CURRENCY: {escape_html(cfg.currency)}<br>"
         f"THEME: {escape_html(active_theme.upper())}<br>"
-        f"MODE: {'OFFLINE DEMO' if cfg.offline_demo_mode else escape_html(cfg.gemini_model)}<br>"
+        f"MODE: {ai_mode_label}<br>"
         f"RELIABILITY: {escape_html(bundle.reliability_status if bundle else 'N/A')}<br>"
         f"QUALITY: {bundle.data_quality_score if bundle else 0}/100</div>",
         unsafe_allow_html=True,

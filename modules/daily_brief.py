@@ -100,6 +100,11 @@ def render_daily_brief() -> None:
         f"Quality Score: <strong>{bundle.data_quality_score}/100 ({escape_html(bundle.reliability_status)})</strong></div>",
         unsafe_allow_html=True,
     )
+    if brief.mode == "fallback_error" and brief.validation_errors:
+        st.error(
+            "GEMINI LIVE GENERATION FAILED — DETERMINISTIC FALLBACK ACTIVE: "
+            + " | ".join(brief.validation_errors)
+        )
 
     s = bundle.sales
     render_kpi_strip([

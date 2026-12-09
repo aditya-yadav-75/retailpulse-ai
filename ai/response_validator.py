@@ -21,8 +21,61 @@ from core.models import (
 )
 
 
+class GeminiSourceTimestamps(BaseModel):
+    """Fixed-property timestamp object compatible with Gemini Developer API structured output."""
+
+    sales: Optional[str] = None
+    inventory: Optional[str] = None
+    staffing: Optional[str] = None
+    feedback: Optional[str] = None
+
+
+class GeminiRiskDeveloperItem(BaseModel):
+    severity: str
+    domain: str
+    risk: str
+    evidence: str
+
+
+class GeminiInsightDeveloperItem(BaseModel):
+    finding: str
+    supporting_evidence: str
+    business_impact: str
+    recommended_action: str
+    priority: int
+    confidence: str
+
+
+class GeminiActionDeveloperItem(BaseModel):
+    priority: int
+    domain: str
+    issue: str
+    action: str
+    evidence: str
+    expected_impact: str
+    limitation: str
+
+
+class GeminiBriefDeveloperSchema(BaseModel):
+    """Structured output schema tailored for the Gemini Developer API."""
+
+    executive_summary: str
+    sales_performance: str
+    inventory_alerts: str
+    workforce_overview: str
+    customer_feedback: str
+    operational_risks: List[GeminiRiskDeveloperItem]
+    insights: List[GeminiInsightDeveloperItem]
+    key_changes: List[str]
+    priority_actions: List[GeminiActionDeveloperItem]
+    data_quality: str
+    data_reliability_statement: str
+    missing_feeds: List[str]
+    source_timestamps: GeminiSourceTimestamps
+
+
 class GeminiBriefPayload(BaseModel):
-    """Schema requested directly from Gemini structured JSON generation."""
+    """Application-side strict validation schema for Gemini brief JSON responses."""
 
     executive_summary: str = Field(..., min_length=15)
     sales_performance: str = Field(..., min_length=10)
