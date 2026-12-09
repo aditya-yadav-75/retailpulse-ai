@@ -9,7 +9,7 @@
 3. **06. Aggregate 4 Feeds** — Combines incoming items.
 4. **07–09. Schema Validation, Dedupe & Quality Score** — JavaScript validation node checking required IDs, duplicate detection, negative/missing stock, valid ratings (`1–5`), completeness %, and `missingFeeds`.
 5. **10. Calculate Python-Parity KPIs** — Computes `net_revenue`, `units_sold`, `atv`, `out_of_stock`, `low_stock`, `attendance_pct`, and `average_rating`.
-6. **11 & 11b. Gemini AI Narrative + Verification Branch** — Calls Gemini `gemini-2.5-flash` with JSON mode and branches to **12b. Deterministic Fallback Brief** on API/parse failure.
+6. **11 & 11b. Gemini AI Narrative + Verification Branch** — Calls Gemini `gemini-3.5-flash-lite` with JSON mode and branches to **12b. Deterministic Fallback Brief** on API/parse failure.
 7. **13. Approval Notification** — Sends `PENDING_APPROVAL` alert.
 8. **14. Approval Verification Gate** — Blocks **15. Approved Email Delivery** unless `approval_status == "APPROVED"`.
 9. **16. Execution Audit Log** — Records final execution status.

@@ -80,13 +80,24 @@ def render_settings() -> None:
             help="Leave empty to use GEMINI_API_KEY from environment or Streamlit Secrets.",
         )
     with ai_r1_c2:
-        models_list = ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"]
+        models_list = [
+            "gemini-3.5-flash-lite",
+            "gemini-3.5-flash",
+            "gemini-3.8-flash",
+            "gemini-2.5-flash-lite",
+            "gemini-2.5-flash",
+            "gemini-2.5-pro",
+        ]
+        if cfg.gemini_model and cfg.gemini_model not in models_list:
+            models_list.append(cfg.gemini_model)
         model_choice = st.selectbox(
             "Gemini Model",
             options=models_list,
             index=models_list.index(cfg.gemini_model) if cfg.gemini_model in models_list else 0,
-        )
+            accept_new_options=True,
+        ) or "gemini-3.5-flash-lite"
 
+    gemini_test_result = None
     ai_r2_c1, ai_r2_c2, ai_r2_c3 = st.columns([0.9, 1.7, 1.0], vertical_alignment="bottom")
     with ai_r2_c1:
         timeout_sec = st.number_input("Request Timeout (sec)", min_value=5, max_value=180, value=int(cfg.gemini_timeout_seconds))
@@ -99,17 +110,20 @@ def render_settings() -> None:
         if st.button("TEST GEMINI API", width="stretch", key="set_test_gemini"):
             key_to_test = api_key_input.strip() or get_gemini_api_key()
             if not key_to_test:
-                st.error("No Gemini API key configured to test.")
+                gemini_test_result = (False, "No Gemini API key configured to test.")
             else:
                 try:
                     client = GeminiClient(api_key=key_to_test, model_name=model_choice, timeout_seconds=int(timeout_sec))
                     ok, _latency_ms, msg = client.test_connectivity()
-                    if ok:
-                        st.success(msg)
-                    else:
-                        st.error(msg)
+                    gemini_test_result = (ok, msg)
                 except GeminiClientError as exc:
-                    st.error(str(exc))
+                    gemini_test_result = (False, str(exc))
+
+    if gemini_test_result is not None:
+        if gemini_test_result[0]:
+            st.success(gemini_test_result[1])
+        else:
+            st.error(gemini_test_result[1])
 
     st.caption(f"Env/Secret GEMINI_API_KEY detected: {'YES' if bool(get_gemini_api_key()) else 'NO'} | Active AI Status: {ai_status}")
 

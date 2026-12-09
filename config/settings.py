@@ -80,7 +80,7 @@ class AppSettings(BaseModel):
     auth_required: bool = Field(default=True)
     session_ttl_minutes: int = Field(default=480, ge=5, le=10080)
     currency: str = Field(default="INR")
-    gemini_model: str = Field(default="gemini-2.5-flash")
+    gemini_model: str = Field(default="gemini-3.5-flash-lite")
     gemini_timeout_seconds: int = Field(default=30, ge=5, le=180)
     offline_demo_mode: bool = Field(default=True)
     theme: str = Field(default="light")
@@ -144,7 +144,7 @@ def load_settings() -> AppSettings:
         auth_required=True if app_env == "production" else _cfg_bool("AUTH_REQUIRED", True),
         session_ttl_minutes=_cfg_int("SESSION_TTL_MINUTES", 480),
         currency=get_config_value("REPORTING_CURRENCY", "INR").upper(),
-        gemini_model=get_config_value("GEMINI_MODEL", "gemini-2.5-flash"),
+        gemini_model=get_config_value("GEMINI_MODEL", "gemini-3.5-flash-lite"),
         gemini_timeout_seconds=_cfg_int("GEMINI_TIMEOUT_SECONDS", 30),
         offline_demo_mode=_cfg_bool("OFFLINE_DEMO_MODE", app_env != "production"),
         theme=get_config_value("DEFAULT_THEME", "light"),

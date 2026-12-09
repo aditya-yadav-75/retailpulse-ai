@@ -480,7 +480,7 @@ def generate_offline_demo_brief(bundle: AnalyticsBundle) -> StructuredAIBrief:
 def generate_daily_brief(
     bundle: AnalyticsBundle,
     api_key: Optional[str] = None,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
     offline_demo_mode: bool = True,
     timeout_seconds: int = 30,
 ) -> StructuredAIBrief:
@@ -597,7 +597,7 @@ def generate_daily_brief(
 def classify_feedback_with_gemini(
     feedback_df: pd.DataFrame,
     api_key: Optional[str],
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
     offline_demo_mode: bool = True,
     timeout_seconds: int = 30,
     actor_user: Optional[Dict[str, Any]] = None,
